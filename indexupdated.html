@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เช็คลิสต์เตรียมความพร้อม ISO | Easy Money</title>
+<meta name="description" content="แอปตรวจเช็คลิสต์เตรียมความพร้อมการรับตรวจ ISO สาขา บริษัท ตั้งธนสิน จำกัด (Easy Money)">
+<meta name="theme-color" content="#E6352D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ISO Easy Money">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="appletouchicon.png">
+<link rel="icon" href="favicon32.png" sizes="32x32">
+<link rel="icon" href="favicon16.png" sizes="16x16">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --red:#E6352D; --red-dark:#B92A22; --red-light:#FDECEA;
+  --gold:#FFA915; --gold-dark:#E89400; --gold-light:#FFF3DF;
+  --green:#2FA360; --green-dark:#1F7A46; --green-light:#E7F6ED;
+  --amber:#F7941D; --amber-dark:#C96F04; --amber-light:#FFF1DE;
+  --cream:#FFF8F0; --card:#FFFFFF; --ink:#2B2320; --muted:#8C7E78;
+  --border:#F0E4DC; --shadow:0 2px 10px rgba(43,35,32,.06);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Noto Sans Thai',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:var(--cream); color:var(--ink); padding-bottom:110px;
+  -webkit-tap-highlight-color:transparent;
+}
+img{max-width:100%;display:block;}
+button{font-family:inherit;}
+
+.sticky-top{position:sticky;top:0;z-index:30;}
+
+.app-header{
+  background:linear-gradient(135deg,var(--red),var(--red-dark));
+  color:#fff; padding:calc(12px + env(safe-area-inset-top)) 14px 12px; display:flex; align-items:center; gap:10px;
+  box-shadow:0 2px 12px rgba(185,42,34,.35);
+}
+.app-header img{width:38px;height:38px;border-radius:9px;box-shadow:0 1px 4px rgba(0,0,0,.25);flex-shrink:0;background:#fff;}
+.header-text{flex:1;min-width:0;}
+.app-header h1{font-size:13.5px;margin:0;line-height:1.32;font-weight:800;}
+.app-header p{font-size:10.5px;margin:3px 0 0;opacity:.92;font-weight:500;}
+.gear-col{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.gear-btn{
+  flex-shrink:0;width:32px;height:32px;border-radius:9px;border:1.5px solid rgba(255,255,255,.4);
+  background:rgba(255,255,255,.12);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;
+}
+.gear-btn.on{background:#fff;color:var(--red-dark);}
+.update-label{font-size:10.5px;opacity:.92;font-weight:500;color:#fff;white-space:nowrap;}
+
+.edit-banner{
+  background:var(--ink); color:#fff; font-size:11.5px; font-weight:700; text-align:center;
+  padding:7px 10px; display:none; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap;
+}
+.edit-banner.show{display:flex;}
+.edit-banner button{
+  background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.35);
+  border-radius:8px; padding:3px 9px; font-size:11px; font-weight:700;
+}
+
+.progress-wrap{
+  background:var(--cream);
+  padding:10px 18px 8px; border-bottom:1px solid var(--border);
+}
+.progress-track{height:9px;border-radius:99px;background:var(--border);overflow:hidden;}
+.progress-fill{height:100%;width:0%;border-radius:99px;
+  background:linear-gradient(90deg,var(--gold),var(--gold-dark));
+  transition:width .35s ease;}
+.progress-stats{display:flex;justify-content:space-between;align-items:center;
+  font-size:12.5px;margin-top:6px;font-weight:600;color:var(--muted);}
+.progress-stats .pill{padding:2px 9px;border-radius:99px;font-weight:700;font-size:11.5px;}
+.pill.pass{background:var(--green-light);color:var(--green-dark);}
+.pill.fail{background:var(--amber-light);color:var(--amber-dark);}
+.stat-group{display:flex;gap:6px;}
+
+main{max-width:640px;margin:0 auto;padding:14px 0 4px;}
+
+.config-warning{
+  margin:12px 16px; padding:10px 14px; background:#FFF3DF; border:1px solid var(--gold);
+  color:#7a5300; border-radius:12px; font-size:12.5px; font-weight:600; line-height:1.5;
+}
+
+.meta-card{
+  background:var(--card); border:1px solid var(--border); border-radius:16px;
+  margin:0 16px 14px; padding:16px; box-shadow:var(--shadow);
+}
+.meta-card h2{font-size:14px;margin:0 0 12px;color:var(--red-dark);font-weight:800;}
+.field{margin-bottom:10px;}
+.field:last-child{margin-bottom:0;}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:4px;}
+.field input{
+  width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;
+  font-size:14.5px;font-family:inherit;background:#fffefc;color:var(--ink);
+  -webkit-appearance:none;appearance:none;box-sizing:border-box;
+}
+.field input:focus{outline:none;border-color:var(--gold);background:#fff;}
+.field-row{display:flex;gap:10px;}
+.field-row .field{flex:1;min-width:0;}
+.field-row .field input{width:100%;min-width:0;}
+.field input[type="date"]{
+  -webkit-min-logical-width:0;
+  font-size:13.5px;
+  padding-right:8px;
+}
+
+.photo-btn{
+  width:100%;padding:12px;border:1.8px dashed var(--border);border-radius:12px;background:#fffefc;
+  color:var(--red-dark);font-weight:700;font-size:13.3px;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.photo-preview-wrap{position:relative;border-radius:12px;overflow:hidden;border:1.5px solid var(--border);}
+.photo-preview-wrap img{width:100%;display:block;}
+.photo-actions{display:flex;gap:8px;margin-top:8px;}
+.photo-actions button{flex:1;padding:9px;border-radius:10px;font-size:12.3px;font-weight:700;border:1.5px solid var(--border);background:#fff;color:var(--muted);}
+.photo-actions button.danger{color:var(--red-dark);border-color:var(--red-light);}
+
+.cat-nav{display:flex;gap:8px;margin:0 16px 14px;overflow-x:auto;padding-bottom:2px;}
+.cat-nav button{
+  flex:1; white-space:nowrap; background:#fff; border:1.5px solid var(--border);
+  color:var(--muted); font-weight:700; font-size:12.5px; padding:9px 8px; border-radius:11px;
+}
+.cat-nav button.active{background:var(--red);border-color:var(--red);color:#fff;}
+
+.cat-divider{
+  margin:22px 16px 10px; padding:9px 14px; border-radius:11px;
+  background:#E7E2DE; color:var(--ink);
+  font-weight:800; font-size:13px; box-shadow:var(--shadow);
+  scroll-margin-top:150px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.cat-divider .cat-text{flex:1;}
+.cat-edit-btn, .item-edit-btn, .cat-del-btn{
+  flex-shrink:0; width:24px;height:24px;border-radius:7px;border:1.5px solid rgba(43,35,32,.25);
+  background:rgba(255,255,255,.6); color:var(--ink); font-size:12px; display:flex;align-items:center;justify-content:center;
+}
+.item-edit-btn{border-color:var(--border);background:#fff;color:var(--muted);}
+.cat-del-btn{color:var(--red-dark);border-color:var(--red-light);}
+.cat-actions{display:flex;gap:6px;flex-shrink:0;}
+.add-item-btn{
+  display:block; margin:8px 16px 0; padding:10px; width:calc(100% - 32px); border-radius:12px;
+  border:1.8px dashed var(--border); background:#fffefc; color:var(--red-dark); font-weight:700; font-size:12.8px;
+}
+.add-cat-btn{
+  display:block; margin:22px 16px 10px; padding:12px; width:calc(100% - 32px); border-radius:12px;
+  border:1.8px dashed var(--red); background:var(--red-light); color:var(--red-dark); font-weight:800; font-size:13px;
+}
+.item-del-btn{color:var(--red-dark)!important;border-color:var(--red-light)!important;}
+.cat-edit-row{display:none; gap:8px; padding:0 16px 12px; margin-top:-6px;}
+.cat-edit-row.show{display:flex;}
+.cat-edit-row input{flex:1;padding:8px 10px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:inherit;}
+.cat-edit-row button{flex-shrink:0;padding:0 12px;border-radius:9px;font-size:12px;font-weight:700;border:none;}
+
+#siteSettingsModal .modal-card{max-width:440px;max-height:88vh;overflow-y:auto;text-align:left;}
+#siteSettingsModal h3{text-align:center;}
+.ss-label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin:14px 0 4px;text-align:left;}
+.ss-label:first-of-type{margin-top:0;}
+.ss-input{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:inherit;box-sizing:border-box;}
+.ss-textarea{width:100%;min-height:70px;padding:9px 11px;border:1.5px solid var(--border);border-radius:9px;font-family:inherit;font-size:12.5px;box-sizing:border-box;resize:vertical;}
+.ss-hint{font-size:11px;color:var(--muted);margin:0 0 6px;line-height:1.5;text-align:left;}
+.ss-divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
+.ss-logo-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.ss-logo-row img{width:48px;height:48px;border-radius:10px;object-fit:cover;border:1.5px solid var(--border);background:#fff;}
+.ss-logo-row button{flex:1;min-width:130px;padding:9px;border-radius:9px;font-size:11.3px;font-weight:700;border:1.5px solid var(--border);background:#fff;color:var(--muted);}
+
+.item-card{
+  background:var(--card); border:1px solid var(--border); border-radius:16px;
+  margin:10px 16px; box-shadow:var(--shadow); overflow:hidden;
+}
+.item-head{display:flex;gap:10px;padding:14px 14px 2px;align-items:flex-start;}
+.item-badge{
+  flex-shrink:0;width:26px;height:26px;border-radius:8px;background:var(--red);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;
+}
+.item-title{font-weight:700;font-size:14.5px;line-height:1.45;padding-top:2px;flex:1;}
+.item-criteria{margin:6px 14px 12px 50px;padding:0;list-style:none;font-size:14px;color:var(--muted);line-height:1.75;}
+.item-criteria li{position:relative;padding-left:16px;margin-bottom:3px;}
+.item-criteria li::before{content:"•";position:absolute;left:2px;color:var(--gold-dark);font-weight:900;}
+
+.item-edit-block{display:none;margin:8px 14px 14px 50px;background:var(--cream);border:1.5px dashed var(--border);border-radius:12px;padding:12px;}
+.item-card.editing-item .item-edit-block{display:block;}
+.item-card.editing-item .item-title,.item-card.editing-item .item-criteria{display:none;}
+.item-edit-block label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin:0 0 4px;}
+.item-edit-block input, .item-edit-block textarea{
+  width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:9px;font-family:inherit;
+  font-size:13px;margin-bottom:10px;background:#fff;
+}
+.item-edit-block textarea{min-height:90px;resize:vertical;}
+.item-edit-actions{display:flex;gap:8px;}
+.item-edit-actions button{flex:1;padding:9px;border-radius:9px;font-size:12.5px;font-weight:700;border:none;}
+
+.choice-row{display:flex;gap:9px;padding:2px 14px 12px;}
+.choice-btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:7px;
+  border:1.8px solid var(--border);border-radius:12px;padding:10px 8px;
+  background:#fffefc;color:var(--muted);font-weight:700;font-size:13.3px;cursor:pointer;
+  transition:.12s ease; -webkit-user-select:none;user-select:none;
+}
+.choice-btn .box{
+  width:19px;height:19px;border-radius:6px;border:2px solid currentColor;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;
+}
+.choice-btn.pass.active{background:linear-gradient(135deg,var(--green),var(--green-dark));border-color:var(--green-dark);color:#fff;}
+.choice-btn.fail.active{background:linear-gradient(135deg,var(--amber),var(--amber-dark));border-color:var(--amber-dark);color:#fff;}
+.choice-btn.pass.active .box,.choice-btn.fail.active .box{background:rgba(255,255,255,.25);}
+.choice-btn:active{transform:scale(.97);}
+
+.note-toggle{
+  margin:0 14px 12px; font-size:12px; color:var(--red-dark); font-weight:700; background:none;
+  border:none; padding:2px 0; cursor:pointer; display:flex; align-items:center; gap:4px;
+}
+.note-area{margin:0 14px 14px;display:none;}
+.note-area.open{display:block;}
+.note-area textarea{
+  width:100%;border:1.5px solid var(--border);border-radius:10px;padding:9px 10px;
+  font-family:inherit;font-size:13px;color:var(--ink);resize:vertical;min-height:56px;background:#fffefc;
+}
+.note-area textarea:focus{outline:none;border-color:var(--gold);background:#fff;}
+
+.item-card.unanswered{border-color:var(--border);}
+.item-card.shake{animation:shake .4s;border-color:var(--red);}
+@keyframes shake{
+  10%,90%{transform:translateX(-1px);} 20%,80%{transform:translateX(2px);}
+  30%,50%,70%{transform:translateX(-4px);} 40%,60%{transform:translateX(4px);}
+}
+
+.submit-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:linear-gradient(180deg,rgba(255,248,240,0),var(--cream) 22%);
+  padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+}
+.submit-btn{
+  max-width:608px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;border:none;
+  padding:15px;border-radius:14px;font-size:15.5px;font-weight:800;box-shadow:0 6px 18px rgba(185,42,34,.4);
+}
+.submit-btn:disabled{opacity:.6;}
+.submit-btn .spinner{
+  width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);
+  border-top-color:#fff;animation:spin .7s linear infinite;display:none;
+}
+.submit-btn.loading .spinner{display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.toast{
+  position:fixed;left:16px;right:16px;bottom:96px;z-index:60;
+  background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-size:13.5px;
+  font-weight:600;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);
+  opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;transform:translateY(8px);
+}
+.toast.show{opacity:1;transform:translateY(0);}
+
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(43,35,32,.55);z-index:80;
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.modal-overlay.show{opacity:1;pointer-events:auto;}
+.modal-card{
+  background:#fff;border-radius:20px;max-width:360px;width:100%;padding:28px 24px;text-align:center;
+  transform:scale(.92);transition:transform .2s;
+}
+.modal-overlay.show .modal-card{transform:scale(1);}
+.modal-icon{
+  width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+  color:#fff;font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;
+}
+.modal-card h3{margin:0 0 6px;font-size:17px;color:var(--red-dark);}
+.modal-card p{margin:0 0 20px;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.modal-actions{display:flex;gap:10px;}
+.modal-actions button{
+  flex:1;padding:12px;border-radius:12px;font-weight:700;font-size:13.5px;border:none;cursor:pointer;
+}
+.btn-secondary{background:var(--border);color:var(--ink);}
+.btn-primary{background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;}
+.btn-danger{background:var(--amber-light);color:var(--amber-dark);}
+.pin-input{
+  width:100%;padding:12px;border:1.5px solid var(--border);border-radius:10px;font-size:16px;
+  text-align:center;letter-spacing:3px;margin-bottom:14px;font-family:inherit;
+}
+
+footer{max-width:640px;margin:18px auto 0;padding:0 16px;text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;}
+
+/* ===== รายงาน PDF (สร้างนอกจอ แล้วแคปเป็นภาพ) ===== */
+#reportView{
+  position:fixed; left:-9999px; top:0; width:794px; background:#fff; color:#2B2320;
+  font-family:'Noto Sans Thai',system-ui,sans-serif; padding:32px;
+}
+#reportView .rep-header{display:flex;align-items:center;gap:14px;border-bottom:4px solid #E6352D;padding-bottom:14px;margin-bottom:16px;}
+#reportView .rep-header img{width:52px;height:52px;border-radius:12px;}
+#reportView .rep-header h1{font-size:19px;margin:0;color:#B92A22;}
+#reportView .rep-header p{font-size:12px;margin:3px 0 0;color:#8C7E78;}
+#reportView .rep-meta{display:flex;gap:18px;margin-bottom:16px;align-items:flex-start;}
+#reportView .rep-meta-info{flex:1;font-size:12.5px;line-height:2;}
+#reportView .rep-meta-info b{color:#B92A22;}
+#reportView .rep-photo{width:110px;height:110px;border-radius:10px;overflow:hidden;border:2px solid #F0E4DC;flex-shrink:0;}
+#reportView .rep-photo img{width:100%;height:100%;object-fit:cover;}
+#reportView .rep-summary{display:flex;gap:10px;margin-bottom:18px;}
+#reportView .rep-summary div{flex:1;border-radius:10px;padding:10px;text-align:center;font-weight:800;font-size:14px;}
+#reportView .rep-item{border-bottom:1px solid #F0E4DC;padding:9px 0;font-size:13.5px;display:flex;gap:8px;}
+#reportView .rep-item b{color:#2B2320;font-family:'Noto Sans Thai',sans-serif;font-size:13.5px;font-weight:700;line-height:1.5;}
+#reportView .rep-item .rep-badge{
+  flex-shrink:0;font-weight:800;font-size:10.5px;padding:2px 8px;border-radius:99px;height:fit-content;
+  font-family:'Noto Sans Thai',sans-serif;
+}
+#reportView .rep-note{color:#8C7E78;font-size:11px;margin-top:2px;}
+#reportView .rep-footer{margin-top:18px;text-align:center;font-size:10.5px;color:#8C7E78;}
+</style>
+</head>
+<body>
+
+<div class="sticky-top">
+  <header class="app-header">
+    <img src="headerlogo.png" alt="ISO Checklist" id="headerLogoImg">
+    <div class="header-text">
+      <h1 id="headerTitle">เช็คลิสต์เตรียมความพร้อม<br>การรับตรวจ ISO สาขา</h1>
+      <p id="headerSub">บริษัท ตั้งธนสิน จำกัด (Easy Money)</p>
+    </div>
+    <div class="gear-col">
+      <button class="gear-btn" id="gearBtn" aria-label="โหมดแก้ไข" title="โหมดแก้ไขเนื้อหา">⚙</button>
+      <span class="update-label" id="updateLabel">Update .V1</span>
+    </div>
+  </header>
+  <div class="edit-banner" id="editBanner">
+    โหมดแก้ไขเนื้อหา — แตะไอคอนดินสอเพื่อแก้ไข
+    <button id="siteSettingsBtn">ตั้งค่ารูปแบบแอป</button>
+    <button id="saveConfigBtn">บันทึกการแก้ไข</button>
+    <button id="changePinBtn">เปลี่ยนรหัสผ่าน</button>
+    <button id="exitEditBtn">ออกจากโหมดนี้</button>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-stats">
+      <span id="progressText">ตรวจแล้ว 0/24</span>
+      <span class="stat-group">
+        <span class="pill pass" id="passPill">ผ่าน 0</span>
+        <span class="pill fail" id="failPill">ไม่ผ่าน 0</span>
+      </span>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div id="configWarning" class="config-warning" style="display:none;">
+    ⚠️ ยังไม่ได้เชื่อมต่อปลายทางบันทึกผล (Apps Script Web App) — ตอนนี้ระบบจะบันทึกผลไว้ในเครื่องนี้ก่อนเท่านั้น
+    ดูวิธีตั้งค่าในคู่มือที่แนบมา แล้วแก้ค่า APPS_SCRIPT_URL ในไฟล์ index.html
+  </div>
+
+  <section class="meta-card">
+    <h2>ข้อมูลการตรวจสอบ</h2>
+    <div class="field"><label>สาขาที่ตรวจสอบ</label><input id="branch" placeholder="เช่น สาขาพัทยาเหนือ"></div>
+    <div class="field-row">
+      <div class="field"><label>ชื่อผู้ตรวจสอบ</label><input id="inspector" placeholder="ชื่อ-นามสกุล"></div>
+      <div class="field"><label>วันที่ตรวจสอบ</label><input id="inspectDate" type="date"></div>
+    </div>
+    <div class="field">
+      <label>ภาพถ่ายผู้ตรวจสอบ (ประทับวันเวลาอัตโนมัติ)</label>
+      <input type="file" accept="image/*" id="photoInput" hidden>
+      <div id="photoBox"><button type="button" class="photo-btn" id="photoBtn">📷 ถ่ายภาพ / เลือกรูปผู้ตรวจสอบ</button></div>
+    </div>
+  </section>
+
+  <nav class="cat-nav" id="catNav"></nav>
+
+  <div id="checklist"></div>
+
+  <footer id="appFooterText">เอกสารตรวจเช็คลิสต์เตรียมความพร้อม ISO ฉบับนี้จัดทำขึ้นโดยรักษาทรัพย์ สาขา มหาชัย</footer>
+</main>
+
+<div class="submit-bar">
+  <button class="submit-btn" id="submitBtn">
+    <span class="spinner"></span>
+    <span id="submitLabel">บันทึกผลตรวจสอบ</span>
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="successModal">
+  <div class="modal-card">
+    <div class="modal-icon">✓</div>
+    <h3>บันทึกผลเรียบร้อย</h3>
+    <p>ร่วมมือ ร่วมใจ มั่นใจคุณภาพ ผ่าน ISO แน่นอน!<br>ไฟล์ PDF พร้อมแชร์ผ่าน LINE / อีเมล / บันทึกลงเครื่องแล้ว</p>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="closeModalBtn">ปิด</button>
+      <button class="btn-primary" id="newRoundBtn">ตรวจรอบใหม่</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="pinModal">
+  <div class="modal-card">
+    <div class="modal-icon" style="background:linear-gradient(135deg,var(--red),var(--red-dark));">🔒</div>
+    <h3>โหมดแก้ไขเนื้อหา</h3>
+    <p>กรอกรหัสผ่านสำหรับผู้มีสิทธิ์แก้ไขหัวข้อ/รายละเอียด Checklist</p>
+    <input type="password" id="pinInput" class="pin-input" placeholder="รหัสผ่าน" inputmode="text">
+    <div class="modal-actions">
+      <button class="btn-secondary" id="pinCancelBtn">ยกเลิก</button>
+      <button class="btn-primary" id="pinConfirmBtn">เข้าสู่โหมดแก้ไข</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="changePinModal">
+  <div class="modal-card">
+    <div class="modal-icon" style="background:linear-gradient(135deg,var(--red),var(--red-dark));">🔑</div>
+    <h3>เปลี่ยนรหัสผ่าน</h3>
+    <p>ตั้งรหัสผ่านใหม่สำหรับเข้าโหมดแก้ไขเนื้อหา — เมื่อบันทึกสำเร็จ ทุกเครื่องต้องใช้รหัสใหม่นี้</p>
+    <input type="password" id="oldPinInput" class="pin-input" placeholder="รหัสผ่านเดิม" inputmode="text" style="margin-bottom:10px;">
+    <input type="password" id="newPinInput" class="pin-input" placeholder="รหัสผ่านใหม่ (อย่างน้อย 4 ตัว)" inputmode="text" style="margin-bottom:10px;">
+    <input type="password" id="newPinInput2" class="pin-input" placeholder="ยืนยันรหัสผ่านใหม่อีกครั้ง">
+    <div class="modal-actions">
+      <button class="btn-secondary" id="changePinCancelBtn">ยกเลิก</button>
+      <button class="btn-primary" id="changePinConfirmBtn">บันทึกรหัสใหม่</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="siteSettingsModal">
+  <div class="modal-card">
+    <h3>ตั้งค่ารูปแบบแอป</h3>
+
+    <label class="ss-label">โลโก้</label>
+    <div class="ss-logo-row">
+      <img id="ssLogoPreview" src="headerlogo.png" alt="">
+      <input type="file" accept="image/*" id="ssLogoInput" hidden>
+      <button type="button" id="ssLogoBtn">เลือกรูปใหม่ (กล้อง/อัลบัม/PC)</button>
+      <button type="button" id="ssLogoResetBtn">ใช้โลโก้เดิม</button>
+    </div>
+
+    <label class="ss-label">ข้อความใต้ไอคอนตั้งค่า (มุมขวาบน)</label>
+    <input id="ssUpdateLabel" class="ss-input">
+
+    <label class="ss-label">หัวเรื่องบรรทัดที่ 1</label>
+    <input id="ssTitle1" class="ss-input">
+    <label class="ss-label">หัวเรื่องบรรทัดที่ 2</label>
+    <input id="ssTitle2" class="ss-input">
+    <label class="ss-label">ชื่อบริษัท (บรรทัดรอง)</label>
+    <input id="ssSub" class="ss-input">
+
+    <label class="ss-label">ข้อความท้ายเอกสาร / ท้ายหน้าแอป</label>
+    <textarea id="ssFooter" class="ss-textarea"></textarea>
+
+    <hr class="ss-divider">
+    <label class="ss-label">แชร์การตั้งค่าของเครื่องนี้ไปเครื่องอื่น</label>
+    <p class="ss-hint">คัดลอกโค้ดนี้ แล้วนำไปวางในช่อง "นำเข้าการตั้งค่า" ของอีกเครื่อง เพื่อให้หมวด/หัวข้อ/โลโก้/ข้อความตรงกันทันที (ใช้ได้แม้ยังไม่ได้เชื่อมเซิร์ฟเวอร์)</p>
+    <textarea id="ssExportCode" class="ss-textarea" readonly style="font-size:10px;"></textarea>
+    <button type="button" id="ssCopyBtn" style="width:100%;margin-top:6px;padding:9px;border-radius:9px;font-size:12px;font-weight:700;border:1.5px solid var(--border);background:#fff;color:var(--muted);">คัดลอกโค้ดตั้งค่า</button>
+
+    <label class="ss-label">นำเข้าการตั้งค่าจากเครื่องอื่น</label>
+    <textarea id="ssImportCode" class="ss-textarea" placeholder="วางโค้ดตั้งค่าที่ได้รับมาที่นี่"></textarea>
+    <button type="button" id="ssImportBtn" style="width:100%;margin-top:6px;padding:9px;border-radius:9px;font-size:12px;font-weight:700;border:1.5px solid var(--border);background:#fff;color:var(--muted);">นำเข้าโค้ดนี้</button>
+
+    <div class="modal-actions" style="margin-top:18px;">
+      <button class="btn-secondary" id="ssCancelBtn">ปิด</button>
+      <button class="btn-primary" id="ssSaveBtn">บันทึกการตั้งค่า</button>
+    </div>
+  </div>
+</div>
+
+<!-- เทมเพลตรายงาน PDF (อยู่นอกจอ ใช้ html2canvas แคปตอนกดส่งผล) -->
+<div id="reportView">
+  <div class="rep-header">
+    <img src="headerlogo.png" alt="" id="repHeaderLogoImg">
+    <div>
+      <h1>รายงานผลตรวจเช็คลิสต์เตรียมความพร้อม ISO สาขา</h1>
+      <p id="repHeaderSub">บริษัท ตั้งธนสิน จำกัด (Easy Money)</p>
+    </div>
+  </div>
+  <div class="rep-meta">
+    <div class="rep-meta-info" id="repMetaInfo"></div>
+    <div class="rep-photo" id="repPhotoWrap" style="display:none;"><img id="repPhotoImg" src=""></div>
+  </div>
+  <div class="rep-summary" id="repSummary"></div>
+  <div id="repItems"></div>
+  <div class="rep-footer" id="repFooterText">เอกสารตรวจเช็คลิสต์เตรียมความพร้อม ISO ฉบับนี้จัดทำขึ้นโดยรักษาทรัพย์ สาขา มหาชัย</div>
+</div>
+
+<script>
+// ============================================================================
+// ตั้งค่าปลายทางบันทึกผล: วาง URL ของ Apps Script Web App (deploy แบบ Web App)
+// ที่ได้จากไฟล์ Backend_Code.gs ที่แนบมาให้คู่กัน แทนที่ข้อความด้านล่างนี้
+// ============================================================================
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMfN8U1Ocj1k9n0zq3kzWi4_YtaHL_ZJa_5eVPO4TMEj1LZeWgjA0fHXxZGoyUrtM/exec";
+
+// รหัสผ่านโหมดแก้ไขเนื้อหา (ฝั่งเซิร์ฟเวอร์ใน Backend_Code.gs ตรวจซ้ำอีกชั้นก่อนบันทึกจริง
+// รหัสฝั่งนี้เป็นแค่ด่านสะดวก ไม่ใช่ระบบความปลอดภัยที่แท้จริง เพราะเป็นเว็บสาธารณะ
+// เปลี่ยนได้ภายหลังผ่านปุ่ม "เปลี่ยนรหัสผ่าน" ในโหมดแก้ไข — ค่านี้เป็นแค่รหัสตั้งต้น)
+let EDIT_PIN = "iso12345";
+
+// ข้อความ/โลโก้ของหน้าแอปที่แก้ไขได้ในโหมดแก้ไข (ปุ่ม "ตั้งค่ารูปแบบแอป")
+// logo: null = ใช้ headerlogo.png ตามค่าเริ่มต้น, ถ้ามีค่าจะเป็น dataURL ของรูปที่อัปโหลดเอง
+let SITE_TEXT = {
+  updateLabel: "Update .V1",
+  headerTitle1: "เช็คลิสต์เตรียมความพร้อม",
+  headerTitle2: "การรับตรวจ ISO สาขา",
+  headerSub: "บริษัท ตั้งธนสิน จำกัด (Easy Money)",
+  footerText: "เอกสารตรวจเช็คลิสต์เตรียมความพร้อม ISO ฉบับนี้จัดทำขึ้นโดยรักษาทรัพย์ สาขา มหาชัย",
+  logo: null
+};
+
+const CHECKLIST = [{"no": 1, "title": "เอกสาร ISO (แฟ้ม 03)", "criteria": ["สารบัญเอกสารเป็นปัจจุบัน", "เรียงลำดับเอกสารตามสารบัญถูกต้อง", "เลขที่เอกสารเป็นปัจจุบัน", "การคั่น Index เอกสารมองเห็นได้ง่ายและชัดเจน"], "cat": 1}, {"no": 2, "title": "เอกสาร OB/NC (แฟ้ม 04)", "criteria": ["สารบัญเอกสารเป็นปัจจุบัน", "การจัดเรียงเอกสารตามปี พ.ศ. ที่ได้รับการตรวจ", "การคั่น Index เอกสารมองเห็นได้ง่ายและชัดเจน"], "cat": 1}, {"no": 3, "title": "เช็คเครื่องชั่ง, เลขที่รายงานตรวจสอบเครื่องชั่ง (รายไตรมาส)", "criteria": ["ตรวจสอบอุปกรณ์เครื่องชั่ง 5 รายการ", "ตรวจสอบความถูกต้องการบันทึกไฟล์ Excel", "ตรวจสอบเลขที่และอุปกรณ์ในใบตรวจสอบเครื่องชั่ง", "ตรวจสอบเอกสารเครื่องชั่งจากผู้จัดการเขตตามไตรมาส"], "cat": 1}, {"no": 4, "title": "เลขคุมเอกสารรายงานรับซื้อ / การลงนามลายเซ็น", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WI-TTS-TS-022-001 Rev.00", "ตรวจสอบเลขรับซื้อถูกต้อง (ไม่มี Z)", "การลงนามในเอกสารครบถ้วน ลายเซ็นและการลงเวลาในการจัดเก็บถูกต้อง", "การส่งมอบทองคำแท่ง 202 ให้ร้านทอง การลงนามและเวลาส่งมอบครบถ้วน"], "cat": 1}, {"no": 5, "title": "เลขคุมเอกสาร Carlog / ความถูกต้องการลงข้อมูล", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WI-TS-01-004 Rev.01", "ตรวจสอบการลงรายละเอียดข้อมูล", "การลงนามในเอกสารครบถ้วน"], "cat": 1}, {"no": 6, "title": "เลขคุมเอกสารเช็คลิสต์ / ความถูกต้องการตรวจอุปกรณ์", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WI-TS-01-001 Rev.04", "ตรวจสอบการลงรายละเอียดข้อมูล", "การลงนามในเอกสารครบถ้วน"], "cat": 1}, {"no": 7, "title": "เลขคุมเอกสารรายงานวัสดุสิ้นเปลืองประจำเดือน / ความถูกต้องการลงข้อมูล", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WI-TS-01-002 Rev.04", "ตรวจสอบยอดรับเข้า/จ่ายออก/จำนวนคงเหลือ/จำนวนที่เบิกใช้วัสดุสิ้นเปลือง มีความสอดคล้องกัน และการยกยอดไปเดือนถัดไปถูกต้อง", "ตรวจสอบการลงนาม ตำแหน่ง และลายเซ็นให้ครบถ้วนก่อนการจัดเก็บ"], "cat": 1}, {"no": 8, "title": "ตรวจสอบการบันทึก KPI", "criteria": ["ตรวจสอบการบันทึกคะแนน การหักคะแนน KPI สิ้นวัน/สิ้นเดือนให้ถูกต้อง", "ตรวจสอบเอกสารให้ถูกต้องตามเกณฑ์การหักคะแนน และต้องสอดคล้องกับ Carlog"], "cat": 1}, {"no": 9, "title": "Organization Chart, ปฏิทินการปฏิบัติงาน, การแบ่งหน้าที่การทำงาน", "criteria": ["ตรวจสอบตำแหน่ง ข้อมูลต่างๆ ในเอกสารให้ถูกต้องและเป็นปัจจุบัน", "ตรวจสอบปฏิทินการปฏิบัติงานและการแบ่งหน้าที่การทำงานให้สอดคล้องกัน", "การแก้ไขเอกสาร ตรวจสอบการลงนามเซ็นกำกับการแก้ไขให้ครบทุกจุด และการส่งตารางอัปเดตให้ผู้จัดการเขต"], "cat": 2}, {"no": 10, "title": "ตรวจสอบทะเบียนรับจำนำ, เอกสารธุรกรรมออนไลน์", "criteria": ["ตรวจสอบการสรุปทรัพย์ ชิ้นเล็ก, ชิ้นใหญ่, นาฬิกา, เบ็ดเตล็ด ให้ถูกต้องครบถ้วน", "การแก้ไขทะเบียนรับจำนำ ตรวจสอบลายเซ็นกำกับการแก้ไข และลายเซ็นผู้ตรวจสอบพร้อมการลงเวลา", "ตรวจสอบการลงนาม 3 ตำแหน่ง ในเอกสารธุรกรรมออนไลน์"], "cat": 2}, {"no": 11, "title": "ตรวจสอบการสรุปวาระประชุมให้สอดคล้องกับ Carlog และ KPI", "criteria": ["ตรวจสอบข้อมูลวาระการประชุมสาขา ม.ค. - ปัจจุบัน วาระของส่วนงานรักษาทรัพย์ มีการสรุปข้อมูลที่ถูกต้อง สอดคล้องกับเอกสาร Carlog, KPI และสามารถตรวจสอบย้อนหลังได้", "ตรวจสอบการจัดทำวาระการประชุมตามแบบฟอร์มที่กำหนด ไม่ดัดแปลงรูปแบบเพิ่มเติม"], "cat": 2}, {"no": 12, "title": "การบันทึกข้อมูลในไฟล์ \"ตารางบันทึกราคา-ปรับราคาทรัพย์วางขายสาขา (Ver2Mar)\"", "criteria": ["ตรวจสอบการบันทึกข้อมูล รหัสทรัพย์ รายละเอียด", "ตรวจสอบสถานะทรัพย์ว่าได้ลงข้อมูลครบถ้วน (เช่น ขายแล้ว, กำลังวางขาย ให้เป็นปัจจุบัน)", "ตรวจสอบหลักเกณฑ์การนับระยะเวลาในการขอ/ปรับราคา", "ตรวจสอบบันทึกเลขที่ใบ R หรือใบ T"], "cat": 2}, {"no": 13, "title": "ป้ายชี้บ่ง เดือน/ปี พ.ศ. หน้าตู้ไม้ ด้านข้างกรอบสแตนเลส", "criteria": ["ตรวจสอบการใช้กระดาษ A4 (สีขาว) ตัวอักษร Angsana New ขนาด 48", "ตรวจสอบขนาด กว้าง x ยาว 3x7 ซม.", "การระบุเดือนเริ่มต้น - สิ้นสุด ต้องครบถ้วนและเป็นปัจจุบัน"], "cat": 2}, {"no": 14, "title": "ป้ายชี้บ่ง เลขที่ตั๋วในกรอบสแตนเลสหน้าตู้ไม้", "criteria": ["ตรวจสอบการติดป้ายเลขที่ตั๋วหน้าตู้ไม้/คัพบอร์ดจัดเก็บทองคำ", "กรณีมีการจัดเก็บทรัพย์รับจำนำ 1 เดือน และต้องแยกเก็บในลิ้นชักไม้มากกว่า 1 ลิ้นชัก ต้องจัดทำป้ายเลขที่ โดยใช้กระดาษเทาขาว ขนาดกว้าง x ยาว : 3x4.5 ซม. ระบุเลขที่เริ่มต้น - สิ้นสุด", "กรณีจัดเก็บทั้งเดือนใน 1 ลิ้นชักไม้ ไม่ต้องระบุป้ายเลขที่ตั๋ว"], "cat": 2}, {"no": 15, "title": "ตรวจสอบการแพ็คทรัพย์รับจำนำชิ้นเล็ก, ชิ้นใหญ่, ทรัพย์ที่มีการ์ดรับประกัน GIA ใบเสร็จ", "criteria": ["สุ่มตรวจสอบทรัพย์ การแพ็คทรัพย์ชิ้นเล็กและชิ้นใหญ่ การลงนาม, การแม็กตั๋ว, การคาดเทปตั๋วจำนำฉบับย่อ", "ทรัพย์มีการ์ดรับประกัน ตรวจสอบการแพ็คและจัดเก็บทรัพย์ชิ้นเล็ก = การแพ็คทรัพย์แบบสมุด, การจัดเก็บทรัพย์ชิ้นใหญ่ตรวจสอบต้องซีลแบ่งช่องการ์ด", "ทรัพย์มีกล่อง เปิดด้านใดด้านหนึ่งหรือปิดถุงหมด", "ทรัพย์พิเศษ ทรัพย์แตกหักง่าย ตรวจสอบการรองบับเบิ้ลที่กล่องกรณีหยก หรือพื้นที่จัดเก็บตาม OPS-TS-002", "การติดป้ายชี้บ่งประสงค์ต่างๆ ในทรัพย์ เช่น ทรัพย์มีกล่อง ทรัพย์ที่ลูกค้าประสงค์ไม่ให้แยกออกจากกัน หรือทรัพย์ที่ไม่สามารถแยกซีลได้"], "cat": 2}, {"no": 16, "title": "การจัดเก็บทรัพย์ชิ้นใหญ่ ทรัพย์พิเศษ", "criteria": ["ตรวจสอบการจัดเก็บ ทรัพย์กล่องดำ ทรัพย์มีกล่อง หรือทรัพย์ชิ้นใหญ่ ต้องจัดวางฝั่งขวาในลิ้นชักไม้ปกติ หากไม่สามารถจัดเก็บได้ ให้แยกไปจัดเก็บในคัพบอร์ด หากคัพบอร์ดเต็มให้แยกกะบะ (พยายามหลีกเลี่ยงการแยกกะบะให้มากที่สุด)", "กรณีที่จัดเก็บไว้ในกล่องพลาสติก ตรวจสอบป้ายชี้บ่งหน้ากล่อง ระบุแค่เดือน/ปี และเลขที่ตั๋ว ระบุเฉพาะเดือนที่มีตั๋วรับจำนำอยู่ในกล่อง (พิมพ์หรือการเขียนด้วยปากกา)"], "cat": 2}, {"no": 17, "title": "ตรวจสอบนาฬิกาไม่มีกล่อง / ป้ายชี้บ่งหน้าตู้ไม้จัดเก็บนาฬิกาไม่มีกล่อง เดือน/ปี พ.ศ.", "criteria": ["ตรวจสอบการจัดเรียงทรัพย์", "ตรวจสอบโฟมยางและซองแพ็คทรัพย์ (ความแน่นของโฟม-ซอง, ทรงกลม-แบน)", "การจัดวางเม็ดมะยมตามรูปแบบการแพ็คทรงกลมกับทรงแบน", "ตรวจสอบการติดป้ายเดือน ป้ายเลขที่ตั๋วหน้าตู้ไม้ (เช่นเดียวกับข้อ 13-14)"], "cat": 3}, {"no": 18, "title": "ตรวจสอบนาฬิกามีกล่อง / ป้ายชี้บ่งหน้าตู้เหล็กเก็บนาฬิกา", "criteria": ["ตรวจสอบการแพ็คทรัพย์ ถุงสวมให้ขนาดพอดีกับกล่องนาฬิกา ไม่ใช้เทปใสประกอบถุงสวมเพื่อห่อหุ้มนาฬิกา ห่อหุ้มกล่องนาฬิกาแบบเปิดด้านใดด้านหนึ่ง ให้ปลายถุงสวมเหลือประมาณ 1 ซม.", "ตรวจสอบการรองกระดาษ A4 และการลงนามของผู้ชำนาญการอาวุโส", "การจัดเรียงทรัพย์ จัดเรียงตามวันเดือนปี, เลขที่ตั๋วรับจำนำ เรียงจากน้อยไปมาก (แถวตอนลึก) และไม่ซ้อนกัน 2 ชั้น", "ป้ายชี้บ่ง เดือน/พ.ศ. (เริ่มต้น) - เดือน/พ.ศ. (สิ้นสุด) ต้องเป็นปัจจุบัน"], "cat": 3}, {"no": 19, "title": "ป้ายชี้บ่งห้องเบ็ดเตล็ดและใบเบ็ดเตล็ด", "criteria": ["ป้ายชี้บ่งหน้าห้องเบ็ดเตล็ด ตาม OPS-TS-010 สถานที่จัดเก็บทรัพย์รับจำนำ", "ตรวจการติดป้ายชี้บ่งประเภททรัพย์ที่ชั้นเบ็ดเตล็ด (จัดวางทรัพย์ถูกประเภทตามป้ายชี้บ่ง)", "ตรวจวัดขนาดใบเบ็ดเตล็ด ขนาด 7x13 ซม.", "การเรียงทรัพย์ตามแถวตอนลึก (เรียงจากซ้ายไปขวา บนลงล่าง ใน 1 ชั้นเบ็ดเตล็ด เมื่อเต็มชั้นแล้วให้ขึ้นชั้นใหม่)"], "cat": 3}, {"no": 20, "title": "ตรวจสอบทรัพย์ห้องเบ็ดเตล็ดสินค้าไอที", "criteria": ["ตรวจสอบการแพ็คทรัพย์เบ็ดเตล็ดทุกประเภทให้ถูกต้องตามที่ OPS กำหนด", "การตัดรูระบายอากาศให้ได้ตามมาตรฐาน (1-2 นิ้ว มากกว่า 3 จุดขึ้นไป โดยไม่วางทับ/ติดเทปรูระบายอากาศ)", "ตรวจสอบชั้นเบ็ดเตล็ด ความครบถ้วนของอุปกรณ์ ความมั่นคงของชั้นเบ็ดเตล็ดต้องไม่โอนเอน"], "cat": 3}, {"no": 21, "title": "ตรวจสอบทรัพย์ประเภทกระเป๋าแบรนด์เนม", "criteria": ["ตรวจสอบการดันทรงกระเป๋า ให้ทรงพอดี ไม่แน่นหรือยุบจนเกินไป และอุปกรณ์ดันทรงด้านในต้องสวมผ้าสปันบอนด์", "ตรวจสอบการแยกอะไหล่ อุปกรณ์ต้องถูกต้องและครบถ้วน (โดยเฉพาะสายกระเป๋า)", "ตรวจสอบการสวมผ้าสปันบอนด์ทุกจุด", "การตัดรูระบายอากาศให้ได้ตามมาตรฐาน (1-2 นิ้ว มากกว่า 3 จุดขึ้นไป โดยไม่วางทับ/ติดเทปรูระบายอากาศ)", "ตรวจสอบการจัดวางทรัพย์ถูกต้อง เรียงตามแถวตอนลึก ไม่วางทรัพย์บนกล่อง กรณีวางกล่อง/ถุงแยก ต้องติดป้ายชี้บ่งให้ครบถ้วน"], "cat": 3}, {"no": 22, "title": "ตรวจสอบความเรียบร้อยห้องอเนกประสงค์, การเก็บอุปกรณ์, การเก็บเอกสาร", "criteria": ["ตรวจการจัดวางอุปกรณ์วัสดุต่างๆ ให้เรียบร้อย แยกส่วนงานให้ชัดเจน เอกสารแยก 1 ปี, 5 ปี, 10 ปี", "ตรวจป้ายชี้บ่งห้องอเนกประสงค์ และดูความสะอาดเรียบร้อยการจัดวาง"], "cat": 3}, {"no": 23, "title": "การใช้ตะกร้าและการเปิดลิ้นชักไม้", "criteria": ["สังเกตพฤติกรรมในการใช้ตะกร้าใส่ทรัพย์ เข้า-ออกห้องมั่นคง", "สังเกตพฤติกรรมในการดึงลิ้นชักมารองทุกครั้งที่มีการหยิบทรัพย์ในห้องมั่นคง"], "cat": 3}, {"no": 24, "title": "สังเกตการล็อกกุญแจลิ้นชัก ในกรณีไม่มีผู้ปฏิบัติงานอยู่ในพื้นที่", "criteria": ["สังเกตพฤติกรรมในการปิดล็อกลิ้นชัก และเก็บทรัพย์ลงในลิ้นชัก กรณีไม่มีผู้ปฏิบัติงานอยู่ในพื้นที่"], "cat": 3}];
+const CAT_TITLES = {"1": "หมวดที่ 1: เอกสารและระบบงาน (ข้อ 1-8)", "2": "หมวดที่ 2: ทะเบียน ป้ายชี้บ่ง และการแพ็คทรัพย์ (ข้อ 9-16)", "3": "หมวดที่ 3: การจัดเก็บทรัพย์และพฤติกรรมปฏิบัติงาน (ข้อ 17-24)"};
+
+const state = { photo: null };
+function syncState(){
+  CHECKLIST.forEach(it => { if(!state[it.no]) state[it.no] = {result:null, note:''}; });
+}
+syncState();
+let editMode = false;
+let configDirty = false;
+
+const el = sel => document.querySelector(sel);
+const checklistEl = el('#checklist');
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+// วาดข้อความ/โลโก้ที่แก้ไขได้ (หัวเรื่อง, ป้าย Update, ท้ายแอป, ท้าย PDF, โลโก้) ลงหน้าจอจริง
+function renderSiteText(){
+  el('#headerTitle').innerHTML = escapeHtml(SITE_TEXT.headerTitle1) + '<br>' + escapeHtml(SITE_TEXT.headerTitle2);
+  el('#headerSub').textContent = SITE_TEXT.headerSub;
+  el('#updateLabel').textContent = SITE_TEXT.updateLabel;
+  el('#appFooterText').textContent = SITE_TEXT.footerText;
+  el('#repFooterText').textContent = SITE_TEXT.footerText;
+  el('#repHeaderSub').textContent = SITE_TEXT.headerSub;
+  const logoSrc = SITE_TEXT.logo || 'headerlogo.png';
+  el('#headerLogoImg').src = logoSrc;
+  el('#repHeaderLogoImg').src = logoSrc;
+}
+
+// หมายเลขที่แสดงจริงในหน้าจอ/รายงาน คำนวณจากลำดับที่ปรากฏจริง (ไม่ใช่ item.no ซึ่งเป็นแค่รหัสภายในที่คงที่
+// ไว้ใช้อ้างอิงข้อมูล/สถานะ — ทำแบบนี้เพื่อให้เพิ่ม/ลบข้อได้โดยเลขลำดับยังคงเรียงถูกต้องเสมอ)
+function displayNoOf(itemNo){
+  return CHECKLIST.findIndex(c => c.no === itemNo) + 1;
+}
+function nextItemNo(){
+  return CHECKLIST.length ? Math.max(...CHECKLIST.map(i => i.no)) + 1 : 1;
+}
+function nextCatId(){
+  const ids = Object.keys(CAT_TITLES).map(Number);
+  return ids.length ? Math.max(...ids) + 1 : 1;
+}
+function catIds(){
+  // รวมทั้งหมวดที่มีข้อ checklist อยู่ และหมวดที่เพิ่งสร้างใหม่แต่ยังไม่มีข้อใดๆ (0 ข้อ)
+  const fromItems = CHECKLIST.map(it => it.cat);
+  const fromTitles = Object.keys(CAT_TITLES).map(Number);
+  return [...new Set([...fromItems, ...fromTitles])].sort((a,b) => a - b);
+}
+
+function renderCatNav(){
+  const nav = el('#catNav');
+  const cats = catIds();
+  nav.innerHTML = cats.map((cat, i) => {
+    const nos = CHECKLIST.filter(it => it.cat === cat).map(it => displayNoOf(it.no));
+    const range = nos.length ? (nos.length > 1 ? `${nos[0]}-${nos[nos.length-1]}` : `${nos[0]}`) : 'ว่าง';
+    return `<button data-target="cat-${cat}" class="${i===0?'active':''}">หมวด ${i+1} (${range})</button>`;
+  }).join('');
+  nav.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      nav.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = el('#'+btn.dataset.target);
+      if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+}
+
+function renderChecklist(){
+  let html = '';
+  let lastCat = null;
+  const cats = catIds();
+  cats.forEach(cat => {
+    html += `
+      <div class="cat-divider" id="cat-${cat}" data-cat="${cat}">
+        <span class="cat-text">${escapeHtml(CAT_TITLES[cat] || 'หมวดใหม่')}</span>
+        ${editMode ? `<span class="cat-actions"><button class="cat-edit-btn" data-cat="${cat}">✎</button><button class="cat-del-btn" data-delcat="${cat}">🗑</button></span>` : ''}
+      </div>
+      <div class="cat-edit-row" id="cat-edit-row-${cat}">
+        <input id="cat-edit-input-${cat}" value="${escapeHtml(CAT_TITLES[cat] || '')}">
+        <button class="btn-primary" data-savecat="${cat}">บันทึก</button>
+        <button class="btn-secondary" data-cancelcat="${cat}">ยกเลิก</button>
+      </div>`;
+    CHECKLIST.filter(it => it.cat === cat).forEach(item => {
+      const criteriaHtml = item.criteria.map(c => `<li>${escapeHtml(c)}</li>`).join('');
+      html += `
+      <div class="item-card" id="item-${item.no}" data-no="${item.no}">
+        <div class="item-head">
+          <div class="item-badge">${displayNoOf(item.no)}</div>
+          <div class="item-title">${escapeHtml(item.title)}</div>
+          ${editMode ? `<button class="item-edit-btn" data-editno="${item.no}">✎</button>` : ''}
+        </div>
+        <ul class="item-criteria">${criteriaHtml}</ul>
+        <div class="item-edit-block">
+          <label>หัวข้อ</label>
+          <input id="edit-title-${item.no}" value="${escapeHtml(item.title)}">
+          <label>รายละเอียดย่อย (1 บรรทัดต่อ 1 ข้อ — เพิ่ม/ลบบรรทัดเพื่อเพิ่ม/ลบรายละเอียด)</label>
+          <textarea id="edit-criteria-${item.no}">${escapeHtml(item.criteria.join('\n'))}</textarea>
+          <div class="item-edit-actions">
+            <button class="btn-primary" data-saveitem="${item.no}">บันทึก</button>
+            <button class="btn-secondary" data-cancelitem="${item.no}">ยกเลิก</button>
+            <button class="btn-danger item-del-btn" data-delitem="${item.no}">🗑 ลบหัวข้อนี้</button>
+          </div>
+        </div>
+        <div class="choice-row">
+          <button class="choice-btn pass" data-no="${item.no}" data-choice="pass" aria-label="ผ่านการตรวจสอบ">
+            <span class="box">✓</span>ผ่าน
+          </button>
+          <button class="choice-btn fail" data-no="${item.no}" data-choice="fail" aria-label="ไม่ผ่านการตรวจสอบ">
+            <span class="box">✕</span>ไม่ผ่าน
+          </button>
+        </div>
+        <button class="note-toggle" data-no="${item.no}">+ เพิ่มหมายเหตุ / ข้อบกพร่องที่พบ</button>
+        <div class="note-area" id="note-wrap-${item.no}">
+          <textarea id="note-${item.no}" placeholder="ระบุรายละเอียด (ถ้ามี)"></textarea>
+        </div>
+      </div>`;
+    });
+    if(editMode){
+      html += `<button type="button" class="add-item-btn" data-addcat="${cat}">+ เพิ่มหัวข้อใหม่ในหมวดนี้</button>`;
+    }
+  });
+  if(editMode){
+    html += `<button type="button" class="add-cat-btn" id="addCatBtn">+ เพิ่มหมวดใหม่</button>`;
+  }
+  checklistEl.innerHTML = html;
+  renderCatNav();
+  restoreAnswersIntoDom();
+}
+
+function restoreAnswersIntoDom(){
+  CHECKLIST.forEach(item=>{
+    const no = item.no;
+    const card = el(`#item-${no}`);
+    if(!card) return;
+    card.querySelectorAll('.choice-btn').forEach(b=>{
+      b.classList.toggle('active', state[no].result === b.dataset.choice);
+    });
+    if(state[no].note){
+      const ta = el('#note-'+no);
+      if(ta){ ta.value = state[no].note; el('#note-wrap-'+no).classList.add('open'); }
+    }
+  });
+}
+
+function updateProgress(){
+  const total = CHECKLIST.length;
+  let answered=0, pass=0, fail=0;
+  CHECKLIST.forEach(it=>{
+    const s = state[it.no];
+    if(s.result){ answered++; if(s.result==='pass') pass++; else fail++; }
+  });
+  el('#progressFill').style.width = (answered/total*100)+'%';
+  el('#progressText').textContent = `ตรวจแล้ว ${answered}/${total}`;
+  el('#passPill').textContent = `ผ่าน ${pass}`;
+  el('#failPill').textContent = `ไม่ผ่าน ${fail}`;
+  saveDraft();
+}
+
+function setChoice(no, choice){
+  const cur = state[no].result;
+  state[no].result = (cur === choice) ? null : choice; // tap again to unselect
+  const card = el(`#item-${no}`);
+  card.querySelectorAll('.choice-btn').forEach(b=>{
+    b.classList.toggle('active', state[no].result === b.dataset.choice);
+  });
+  card.classList.remove('shake');
+  updateProgress();
+}
+
+checklistEl.addEventListener('click', e=>{
+  const choiceBtn = e.target.closest('.choice-btn');
+  if(choiceBtn){ setChoice(choiceBtn.dataset.no, choiceBtn.dataset.choice); return; }
+
+  const noteBtn = e.target.closest('.note-toggle');
+  if(noteBtn){
+    const wrap = el('#note-wrap-'+noteBtn.dataset.no);
+    wrap.classList.toggle('open');
+    if(wrap.classList.contains('open')) el('#note-'+noteBtn.dataset.no).focus();
+    return;
+  }
+
+  const catEditBtn = e.target.closest('.cat-edit-btn');
+  if(catEditBtn){ el('#cat-edit-row-'+catEditBtn.dataset.cat).classList.add('show'); return; }
+  const saveCatBtn = e.target.closest('[data-savecat]');
+  if(saveCatBtn){
+    const cat = saveCatBtn.dataset.savecat;
+    const val = el('#cat-edit-input-'+cat).value.trim();
+    if(val){ CAT_TITLES[cat] = val; configDirty = true; markConfigDirty(); }
+    renderChecklist();
+    return;
+  }
+  const cancelCatBtn = e.target.closest('[data-cancelcat]');
+  if(cancelCatBtn){ el('#cat-edit-row-'+cancelCatBtn.dataset.cancelcat).classList.remove('show'); return; }
+
+  const itemEditBtn = e.target.closest('.item-edit-btn');
+  if(itemEditBtn){
+    el('#item-'+itemEditBtn.dataset.editno).classList.add('editing-item');
+    return;
+  }
+  const saveItemBtn = e.target.closest('[data-saveitem]');
+  if(saveItemBtn){
+    const no = Number(saveItemBtn.dataset.saveitem);
+    const it = CHECKLIST.find(c=>c.no===no);
+    const newTitle = el('#edit-title-'+no).value.trim();
+    const newCriteria = el('#edit-criteria-'+no).value.split('\n').map(s=>s.trim()).filter(Boolean);
+    if(newTitle) it.title = newTitle;
+    if(newCriteria.length) it.criteria = newCriteria;
+    configDirty = true; markConfigDirty();
+    renderChecklist();
+    return;
+  }
+  const cancelItemBtn = e.target.closest('[data-cancelitem]');
+  if(cancelItemBtn){ el('#item-'+cancelItemBtn.dataset.cancelitem).classList.remove('editing-item'); return; }
+
+  const delItemBtn = e.target.closest('[data-delitem]');
+  if(delItemBtn){
+    const no = Number(delItemBtn.dataset.delitem);
+    const it = CHECKLIST.find(c=>c.no===no);
+    if(!confirm(`ลบหัวข้อ "${it ? it.title : ''}" ?  ไม่สามารถย้อนกลับได้`)) return;
+    const idx = CHECKLIST.findIndex(c=>c.no===no);
+    if(idx>-1) CHECKLIST.splice(idx,1);
+    configDirty = true; markConfigDirty();
+    renderChecklist();
+    return;
+  }
+
+  const delCatBtn = e.target.closest('[data-delcat]');
+  if(delCatBtn){
+    const cat = Number(delCatBtn.dataset.delcat);
+    const count = CHECKLIST.filter(it=>it.cat===cat).length;
+    const msg = count ? `ลบหมวดนี้ทั้งหมด รวมทั้งหัวข้อทั้ง ${count} ข้อในหมวด?  ไม่สามารถย้อนกลับได้` : 'ลบหมวดว่างนี้?';
+    if(!confirm(msg)) return;
+    for(let i=CHECKLIST.length-1;i>=0;i--){ if(CHECKLIST[i].cat===cat) CHECKLIST.splice(i,1); }
+    delete CAT_TITLES[cat];
+    configDirty = true; markConfigDirty();
+    renderChecklist();
+    return;
+  }
+
+  const addItemBtn = e.target.closest('[data-addcat]');
+  if(addItemBtn){
+    const cat = Number(addItemBtn.dataset.addcat);
+    const newNo = nextItemNo();
+    let insertAt = CHECKLIST.length;
+    for(let i=0;i<CHECKLIST.length;i++){ if(CHECKLIST[i].cat > cat){ insertAt = i; break; } }
+    CHECKLIST.splice(insertAt, 0, { no:newNo, cat:cat, title:'หัวข้อใหม่', criteria:['ระบุรายละเอียด'] });
+    syncState();
+    configDirty = true; markConfigDirty();
+    renderChecklist();
+    const card = el('#item-'+newNo);
+    if(card){ card.classList.add('editing-item'); card.scrollIntoView({behavior:'smooth', block:'center'}); }
+    return;
+  }
+
+  const addCatBtn = e.target.closest('#addCatBtn');
+  if(addCatBtn){
+    const cat = nextCatId();
+    CAT_TITLES[cat] = 'หมวดใหม่';
+    configDirty = true; markConfigDirty();
+    renderChecklist();
+    const row = el('#cat-edit-row-'+cat);
+    if(row){ row.classList.add('show'); const inp = el('#cat-edit-input-'+cat); if(inp) inp.focus(); }
+    const divider = el('#cat-'+cat);
+    if(divider) divider.scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
+});
+
+checklistEl.addEventListener('input', e=>{
+  if(e.target.tagName === 'TEXTAREA' && e.target.id.startsWith('note-')){
+    const no = e.target.id.replace('note-','');
+    state[no].note = e.target.value;
+    saveDraft();
+  }
+});
+
+// (คลิกปุ่มหมวดด้านบน ต่อสายไว้แล้วภายใน renderCatNav() ที่เรียกทุกครั้งหลัง renderChecklist)
+
+// ----- photo capture -----
+function renderPhotoPreview(){
+  const box = el('#photoBox');
+  if(state.photo){
+    box.innerHTML = `
+      <div class="photo-preview-wrap"><img src="${state.photo}" alt="ภาพผู้ตรวจสอบ"></div>
+      <div class="photo-actions">
+        <button type="button" id="retakePhotoBtn">📷 เปลี่ยนรูป</button>
+        <button type="button" id="removePhotoBtn" class="danger">ลบรูป</button>
+      </div>`;
+  } else {
+    box.innerHTML = `<button type="button" class="photo-btn" id="photoBtn">📷 ถ่ายภาพ / เลือกรูปผู้ตรวจสอบ</button>`;
+  }
+}
+const THAI_MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function formatThaiDateTime(d){
+  const day = d.getDate();
+  const month = THAI_MONTHS[d.getMonth()];
+  const year = d.getFullYear()+543;
+  const hh = String(d.getHours()).padStart(2,'0');
+  const mm = String(d.getMinutes()).padStart(2,'0');
+  return `${day} ${month} ${year}  ${hh}:${mm} น.`;
+}
+function drawTimestampOnImage(dataUrl){
+  return new Promise((resolve,reject)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const maxW = 900;
+      const scale = Math.min(1, maxW/img.width);
+      const w = Math.round(img.width*scale), h = Math.round(img.height*scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img,0,0,w,h);
+      const label = formatThaiDateTime(new Date());
+      const barH = Math.max(26, Math.round(h*0.08));
+      ctx.fillStyle = 'rgba(0,0,0,.55)';
+      ctx.fillRect(0, h-barH, w, barH);
+      ctx.fillStyle = '#fff';
+      ctx.font = `${Math.round(barH*0.44)}px "Noto Sans Thai", sans-serif`;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'right';
+      ctx.fillText(label, w-10, h-barH/2);
+      resolve(canvas.toDataURL('image/jpeg',0.85));
+    };
+    img.onerror = reject;
+    img.src = dataUrl;
+  });
+}
+document.body.addEventListener('click', e=>{
+  if(e.target && e.target.id === 'photoBtn'){ el('#photoInput').click(); return; }
+  if(e.target && e.target.id === 'retakePhotoBtn'){ el('#photoInput').click(); return; }
+  if(e.target && e.target.id === 'removePhotoBtn'){ state.photo=null; renderPhotoPreview(); saveDraft(); return; }
+});
+el('#photoInput').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async ()=>{
+    try{
+      const stamped = await drawTimestampOnImage(reader.result);
+      state.photo = stamped;
+      renderPhotoPreview();
+      saveDraft();
+    }catch(err){ showToast('ไม่สามารถประมวลผลรูปภาพได้'); }
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+});
+
+// ----- draft autosave (localStorage) -----
+const DRAFT_KEY = 'iso_em_draft_v2';
+function saveDraft(){
+  try{
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({
+      branch: el('#branch').value, inspector: el('#inspector').value,
+      inspectDate: el('#inspectDate').value, state
+    }));
+  }catch(e){}
+}
+function loadDraft(){
+  try{
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    el('#branch').value = d.branch||'';
+    el('#inspector').value = d.inspector||'';
+    el('#inspectDate').value = d.inspectDate||'';
+    if(d.state && d.state.photo){ state.photo = d.state.photo; renderPhotoPreview(); }
+    Object.keys(d.state||{}).forEach(no=>{
+      if(no==='photo' || !state[no]) return;
+      state[no] = d.state[no];
+    });
+    restoreAnswersIntoDom();
+  }catch(e){}
+}
+
+// ----- toast -----
+let toastTimer;
+function showToast(msg){
+  const t = el('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+// ----- PDF report generation + share -----
+function buildReportView(payload){
+  el('#repMetaInfo').innerHTML = `
+    <div><b>สาขา:</b> ${escapeHtml(payload.branch)}</div>
+    <div><b>ผู้ตรวจสอบ:</b> ${escapeHtml(payload.inspector)}</div>
+    <div><b>วันที่ตรวจสอบ:</b> ${escapeHtml(payload.inspectDate)}</div>
+    <div><b>ส่งผลเมื่อ:</b> ${escapeHtml(new Date(payload.submittedAt).toLocaleString('th-TH'))}</div>`;
+  const photoWrap = el('#repPhotoWrap');
+  if(payload.photo){
+    photoWrap.style.display='block';
+    el('#repPhotoImg').src = payload.photo;
+  } else {
+    photoWrap.style.display='none';
+  }
+  el('#repSummary').innerHTML = `
+    <div style="background:#E7F6ED;color:#1F7A46;">ผ่าน ${payload.summary.pass} ข้อ</div>
+    <div style="background:#FFF1DE;color:#C96F04;">ไม่ผ่าน ${payload.summary.fail} ข้อ</div>
+    <div style="background:#F0E4DC;color:#2B2320;">รวม ${payload.items.length} ข้อ</div>`;
+  el('#repItems').innerHTML = payload.items.map(it=>{
+    const isPass = it.result.indexOf('ไม่ผ่าน') === -1;
+    const badgeStyle = isPass ? 'background:#E7F6ED;color:#1F7A46;' : 'background:#FFF1DE;color:#C96F04;';
+    return `<div class="rep-item">
+      <span class="rep-badge" style="${badgeStyle}">${isPass?'ผ่าน':'ไม่ผ่าน'}</span>
+      <div><b>${it.no}. ${escapeHtml(it.title)}</b>${it.note ? `<div class="rep-note">หมายเหตุ: ${escapeHtml(it.note)}</div>` : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+async function generatePdfBlob(payload){
+  buildReportView(payload);
+  const node = el('#reportView');
+  node.style.left = '0px'; node.style.top = '0px'; node.style.zIndex = '-1'; node.style.position='fixed';
+  await new Promise(r=>setTimeout(r, 60));
+
+  // เก็บตำแหน่งของแต่ละบล็อก (หัวรายงาน/สรุปผล/แต่ละข้อ/footer) ไว้ก่อนแคป
+  // เพื่อคำนวณจุดตัดหน้ากระดาษไม่ให้ผ่ากลางข้อความ (กันปัญหาข้อความตกหล่นตรงรอยตัดหน้า)
+  const blocks = Array.from(node.querySelectorAll('.rep-header, .rep-meta, .rep-summary, .rep-item, .rep-footer'))
+    .map(b => ({ top: b.offsetTop, bottom: b.offsetTop + b.offsetHeight }));
+  const nodeHeightCss = node.scrollHeight;
+
+  const canvas = await html2canvas(node, {scale:2, useCORS:true, backgroundColor:'#ffffff'});
+  node.style.left = '-9999px';
+  const imgData = canvas.toDataURL('image/jpeg', 0.92);
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({unit:'pt', format:'a4'});
+  const pageW = pdf.internal.pageSize.getWidth();
+  const pageH = pdf.internal.pageSize.getHeight();
+  const imgW = pageW;
+  const imgH = canvas.height * imgW / canvas.width;
+
+  const ratio = imgH / nodeHeightCss; // pt ต่อ css-px ของ #reportView
+  const pageHCss = pageH / ratio;
+
+  // คำนวณจุดเริ่มต้นของแต่ละหน้า (หน่วย css px) โดยเลื่อนจุดตัดให้ไม่ผ่ากลางบล็อกใดบล็อกหนึ่ง
+  const breakpoints = [0];
+  let cursor = 0;
+  while (cursor < nodeHeightCss - 1) {
+    let idealEnd = cursor + pageHCss;
+    if (idealEnd >= nodeHeightCss) break;
+    const splitting = blocks.find(b => b.top < idealEnd && idealEnd < b.bottom && b.top > cursor);
+    if (splitting) idealEnd = splitting.top;
+    if (idealEnd <= cursor) idealEnd = cursor + pageHCss; // กันลูปค้างถ้าบล็อกเดียวยาวกว่าหนึ่งหน้า
+    breakpoints.push(idealEnd);
+    cursor = idealEnd;
+  }
+
+  breakpoints.forEach((bpCss, i) => {
+    if (i > 0) pdf.addPage();
+    const position = -(bpCss * ratio);
+    pdf.addImage(imgData, 'JPEG', 0, position, imgW, imgH);
+  });
+
+  return pdf.output('blob');
+}
+
+async function shareOrDownloadPdf(blob, filename){
+  try{
+    const file = new File([blob], filename, {type:'application/pdf'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({
+        files:[file], title:'รายงานผลตรวจ ISO', text:'รายงานผลตรวจเช็คลิสต์เตรียมความพร้อม ISO สาขา'
+      });
+      return 'shared';
+    }
+  }catch(e){ /* ผู้ใช้ยกเลิกหรือแชร์ไม่สำเร็จ -> ตกไปดาวน์โหลดแทน */ }
+  try{
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    return 'downloaded';
+  }catch(e){ return 'failed'; }
+}
+
+// ----- submit -----
+el('#submitBtn').addEventListener('click', async ()=>{
+  if(!el('#branch').value.trim()){ showToast('กรุณากรอกสาขาที่ตรวจสอบ'); el('#branch').focus(); return; }
+  if(!el('#inspector').value.trim()){ showToast('กรุณากรอกชื่อผู้ตรวจสอบ'); el('#inspector').focus(); return; }
+  if(!el('#inspectDate').value){ showToast('กรุณาเลือกวันที่ตรวจสอบ'); el('#inspectDate').focus(); return; }
+
+  const missing = CHECKLIST.filter(it => !state[it.no].result);
+  if(missing.length){
+    showToast(`เหลืออีก ${missing.length} ข้อที่ยังไม่ได้ติ๊กผล`);
+    const firstCard = el('#item-'+missing[0].no);
+    firstCard.scrollIntoView({behavior:'smooth', block:'center'});
+    firstCard.classList.add('shake');
+    return;
+  }
+
+  const payload = {
+    branch: el('#branch').value.trim(),
+    inspector: el('#inspector').value.trim(),
+    inspectDate: el('#inspectDate').value,
+    photo: state.photo || null,
+    submittedAt: new Date().toISOString(),
+    items: CHECKLIST.map(it => ({
+      no: displayNoOf(it.no), title: it.title,
+      result: state[it.no].result === 'pass' ? 'ผ่านการตรวจสอบ' : 'ไม่ผ่านการตรวจสอบ',
+      note: state[it.no].note || ''
+    })),
+    summary: {
+      pass: CHECKLIST.filter(it=>state[it.no].result==='pass').length,
+      fail: CHECKLIST.filter(it=>state[it.no].result==='fail').length
+    }
+  };
+
+  const btn = el('#submitBtn');
+  btn.disabled = true; btn.classList.add('loading');
+  el('#submitLabel').textContent = 'กำลังบันทึก...';
+
+  // 1) บันทึกผลลง Google ชีตแบบเรียลไทม์ (ทำแบบ best-effort ไม่บล็อกการสร้าง PDF)
+  const configured = APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf('PASTE_YOUR') === -1;
+  let ok = false;
+  if(configured){
+    try{
+      const resp = await fetch(APPS_SCRIPT_URL, {
+        method:'POST',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({ type:'submission', ...payload })
+      });
+      ok = resp.ok;
+    }catch(e){ ok = false; }
+  }
+  if(!ok) queueOffline(payload);
+
+  // 2) สร้าง PDF แล้วเปิดหน้าต่างแชร์ (LINE / อีเมล / บันทึกเครื่อง)
+  el('#submitLabel').textContent = 'กำลังสร้าง PDF...';
+  try{
+    const blob = await generatePdfBlob(payload);
+    const filename = `ISO-เช็คลิสต์-${payload.branch || 'สาขา'}-${payload.inspectDate}.pdf`.replace(/[\/:*?"<>|]/g,'-');
+    await shareOrDownloadPdf(blob, filename);
+  }catch(e){
+    showToast('สร้าง PDF ไม่สำเร็จ แต่บันทึกผลตรวจไว้แล้ว');
+  }
+
+  btn.disabled = false; btn.classList.remove('loading');
+  el('#submitLabel').textContent = 'บันทึกผลตรวจสอบ';
+
+  localStorage.removeItem(DRAFT_KEY);
+  el('#successModal').classList.add('show');
+});
+
+function queueOffline(payload){
+  try{
+    const key = 'iso_em_pending_v1';
+    const arr = JSON.parse(localStorage.getItem(key) || '[]');
+    arr.push(payload);
+    localStorage.setItem(key, JSON.stringify(arr));
+  }catch(e){}
+}
+async function flushPending(){
+  const configured = APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf('PASTE_YOUR') === -1;
+  if(!configured || !navigator.onLine) return;
+  const key = 'iso_em_pending_v1';
+  let arr = [];
+  try{ arr = JSON.parse(localStorage.getItem(key) || '[]'); }catch(e){}
+  if(!arr.length) return;
+  const remaining = [];
+  for(const p of arr){
+    try{
+      const resp = await fetch(APPS_SCRIPT_URL, {
+        method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({type:'submission', ...p})
+      });
+      if(!resp.ok) remaining.push(p);
+    }catch(e){ remaining.push(p); }
+  }
+  localStorage.setItem(key, JSON.stringify(remaining));
+  if(remaining.length < arr.length) showToast(`ส่งผลที่ค้างอยู่สำเร็จ ${arr.length-remaining.length} รายการ`);
+}
+
+el('#closeModalBtn').addEventListener('click', ()=> el('#successModal').classList.remove('show'));
+el('#newRoundBtn').addEventListener('click', ()=>{
+  el('#successModal').classList.remove('show');
+  CHECKLIST.forEach(it=>{ state[it.no] = {result:null, note:''}; });
+  state.photo = null;
+  el('#branch').value=''; el('#inspector').value=''; el('#inspectDate').value='';
+  renderPhotoPreview();
+  renderChecklist();
+  wireAfterRender();
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+function wireAfterRender(){
+  if(!el('#inspectDate').value){
+    const d = new Date();
+    const iso = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    el('#inspectDate').value = iso;
+  }
+}
+
+// ----- โหมดแก้ไขเนื้อหา (ล็อกด้วยรหัสผ่าน) -----
+function markConfigDirty(){
+  el('#saveConfigBtn').textContent = 'บันทึกการแก้ไข *';
+}
+el('#gearBtn').addEventListener('click', ()=>{
+  if(editMode){
+    // อยู่ในโหมดแก้ไขแล้ว กดซ้ำ = ไม่ทำอะไร (ใช้ปุ่มออกจากโหมดในแบนเนอร์แทน)
+    return;
+  }
+  el('#pinInput').value = '';
+  el('#pinModal').classList.add('show');
+  setTimeout(()=>el('#pinInput').focus(), 100);
+});
+el('#pinCancelBtn').addEventListener('click', ()=> el('#pinModal').classList.remove('show'));
+el('#pinConfirmBtn').addEventListener('click', ()=>{
+  if(el('#pinInput').value === EDIT_PIN){
+    editMode = true;
+    el('#gearBtn').classList.add('on');
+    el('#editBanner').classList.add('show');
+    el('#pinModal').classList.remove('show');
+    renderChecklist();
+    showToast('เข้าสู่โหมดแก้ไขเนื้อหาแล้ว');
+  } else {
+    showToast('รหัสผ่านไม่ถูกต้อง');
+  }
+});
+el('#pinInput').addEventListener('keydown', e=>{ if(e.key==='Enter') el('#pinConfirmBtn').click(); });
+el('#exitEditBtn').addEventListener('click', ()=>{
+  editMode = false;
+  el('#gearBtn').classList.remove('on');
+  el('#editBanner').classList.remove('show');
+  el('#saveConfigBtn').textContent = 'บันทึกการแก้ไข';
+  renderChecklist();
+});
+async function saveConfig(extra){
+  const configPayload = Object.assign({
+    type: 'saveConfig',
+    pin: EDIT_PIN,
+    categoryTitles: CAT_TITLES,
+    items: CHECKLIST.map(it=>({no:it.no, cat:it.cat, title:it.title, criteria:it.criteria})),
+    siteText: SITE_TEXT
+  }, extra || {});
+  // เก็บสำรองไว้ในเครื่องนี้เสมอ ใช้งานได้ทันทีแม้ออฟไลน์
+  const localCopy = Object.assign({}, configPayload, { pin: configPayload.newPin || configPayload.pin });
+  try{ localStorage.setItem('iso_em_config_override_v1', JSON.stringify(localCopy)); }catch(e){}
+
+  const configured = APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf('PASTE_YOUR') === -1;
+  if(!configured){
+    showToast('บันทึกในเครื่องนี้แล้ว (ยังไม่ได้เชื่อมต่อเซิร์ฟเวอร์ จึงยังไม่ส่งไปให้เครื่องอื่นเห็น)');
+    return {ok:true, localOnly:true};
+  }
+  try{
+    const resp = await fetch(APPS_SCRIPT_URL, {
+      method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(configPayload)
+    });
+    const data = await resp.json();
+    return data;
+  }catch(e){
+    showToast('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ บันทึกไว้ในเครื่องนี้ก่อนแล้ว');
+    return {ok:true, localOnly:true};
+  }
+}
+
+el('#saveConfigBtn').addEventListener('click', async ()=>{
+  const data = await saveConfig();
+  if(data.localOnly) { configDirty = false; el('#saveConfigBtn').textContent = 'บันทึกการแก้ไข'; return; }
+  if(data.ok){
+    showToast('บันทึกการแก้ไขเรียบร้อย เครื่องอื่นจะเห็นเมื่อเปิดแอปครั้งถัดไป');
+    configDirty = false; el('#saveConfigBtn').textContent = 'บันทึกการแก้ไข';
+  } else {
+    showToast('บันทึกไม่สำเร็จ: ' + (data.error||'เซิร์ฟเวอร์ปฏิเสธ'));
+  }
+});
+
+// ----- เปลี่ยนรหัสผ่านโหมดแก้ไข -----
+el('#changePinBtn').addEventListener('click', ()=>{
+  el('#oldPinInput').value = ''; el('#newPinInput').value = ''; el('#newPinInput2').value = '';
+  el('#changePinModal').classList.add('show');
+  setTimeout(()=>el('#oldPinInput').focus(), 100);
+});
+el('#changePinCancelBtn').addEventListener('click', ()=> el('#changePinModal').classList.remove('show'));
+el('#changePinConfirmBtn').addEventListener('click', async ()=>{
+  const oldPin = el('#oldPinInput').value;
+  const newPin = el('#newPinInput').value.trim();
+  const newPin2 = el('#newPinInput2').value.trim();
+  if(oldPin !== EDIT_PIN){ showToast('รหัสผ่านเดิมไม่ถูกต้อง'); return; }
+  if(newPin.length < 4){ showToast('รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร'); return; }
+  if(newPin !== newPin2){ showToast('รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน'); return; }
+  const data = await saveConfig({ newPin });
+  if(data.ok){
+    EDIT_PIN = newPin;
+    el('#changePinModal').classList.remove('show');
+    showToast(data.localOnly ? 'เปลี่ยนรหัสผ่านในเครื่องนี้แล้ว (ยังไม่ส่งไปเครื่องอื่นเพราะยังไม่ได้เชื่อมเซิร์ฟเวอร์)' : 'เปลี่ยนรหัสผ่านเรียบร้อย ใช้รหัสใหม่ในทุกเครื่องได้ทันที');
+  } else {
+    showToast('เปลี่ยนรหัสผ่านไม่สำเร็จ: ' + (data.error||'เซิร์ฟเวอร์ปฏิเสธ'));
+  }
+});
+
+// ----- ตั้งค่ารูปแบบแอป (โลโก้ / ข้อความหัวเรื่อง-ท้ายเอกสาร / แชร์-นำเข้าการตั้งค่า) -----
+let logoDraft; // undefined = ยังไม่แก้, null = ให้กลับไปใช้โลโก้เดิม, string = dataURL รูปใหม่ที่เลือก
+function openSiteSettings(){
+  logoDraft = undefined;
+  el('#ssLogoPreview').src = SITE_TEXT.logo || 'headerlogo.png';
+  el('#ssUpdateLabel').value = SITE_TEXT.updateLabel;
+  el('#ssTitle1').value = SITE_TEXT.headerTitle1;
+  el('#ssTitle2').value = SITE_TEXT.headerTitle2;
+  el('#ssSub').value = SITE_TEXT.headerSub;
+  el('#ssFooter').value = SITE_TEXT.footerText;
+  el('#ssExportCode').value = buildShareCode();
+  el('#ssImportCode').value = '';
+  el('#siteSettingsModal').classList.add('show');
+}
+el('#siteSettingsBtn').addEventListener('click', openSiteSettings);
+el('#ssCancelBtn').addEventListener('click', ()=> el('#siteSettingsModal').classList.remove('show'));
+
+el('#ssLogoBtn').addEventListener('click', ()=> el('#ssLogoInput').click());
+el('#ssLogoResetBtn').addEventListener('click', ()=>{
+  logoDraft = null;
+  el('#ssLogoPreview').src = 'headerlogo.png';
+});
+el('#ssLogoInput').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const maxW = 240;
+      const scale = Math.min(1, maxW/img.width);
+      const w = Math.round(img.width*scale), h = Math.round(img.height*scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      logoDraft = canvas.toDataURL('image/png');
+      el('#ssLogoPreview').src = logoDraft;
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+});
+
+function buildShareCode(){
+  const payload = {
+    pin: EDIT_PIN,
+    categoryTitles: CAT_TITLES,
+    items: CHECKLIST.map(it=>({no:it.no, cat:it.cat, title:it.title, criteria:it.criteria})),
+    siteText: SITE_TEXT
+  };
+  try{ return btoa(unescape(encodeURIComponent(JSON.stringify(payload)))); }catch(e){ return ''; }
+}
+el('#ssCopyBtn').addEventListener('click', async ()=>{
+  el('#ssExportCode').value = buildShareCode();
+  el('#ssExportCode').select();
+  try{
+    await navigator.clipboard.writeText(el('#ssExportCode').value);
+    showToast('คัดลอกโค้ดตั้งค่าแล้ว');
+  }catch(e){
+    showToast('เลือกข้อความไว้ให้แล้ว กด Ctrl+C หรือแตะค้างเพื่อคัดลอก');
+  }
+});
+el('#ssImportBtn').addEventListener('click', ()=>{
+  const code = el('#ssImportCode').value.trim();
+  if(!code){ showToast('กรุณาวางโค้ดตั้งค่าก่อน'); return; }
+  let cfg;
+  try{ cfg = JSON.parse(decodeURIComponent(escape(atob(code)))); }
+  catch(e){ showToast('โค้ดตั้งค่าไม่ถูกต้อง'); return; }
+  applyConfig(cfg);
+  renderSiteText();
+  renderChecklist();
+  el('#ssExportCode').value = buildShareCode();
+  configDirty = true; markConfigDirty();
+  showToast('นำเข้าการตั้งค่าเรียบร้อย — กด "บันทึกการตั้งค่า" แล้ว "บันทึกการแก้ไข" เพื่อส่งขึ้นเซิร์ฟเวอร์ให้เครื่องอื่นเห็นด้วย');
+});
+
+el('#ssSaveBtn').addEventListener('click', ()=>{
+  SITE_TEXT.updateLabel = el('#ssUpdateLabel').value.trim() || SITE_TEXT.updateLabel;
+  SITE_TEXT.headerTitle1 = el('#ssTitle1').value.trim() || SITE_TEXT.headerTitle1;
+  SITE_TEXT.headerTitle2 = el('#ssTitle2').value.trim() || SITE_TEXT.headerTitle2;
+  SITE_TEXT.headerSub = el('#ssSub').value.trim() || SITE_TEXT.headerSub;
+  SITE_TEXT.footerText = el('#ssFooter').value.trim() || SITE_TEXT.footerText;
+  if(logoDraft === null) SITE_TEXT.logo = null;
+  else if(logoDraft) SITE_TEXT.logo = logoDraft;
+  renderSiteText();
+  configDirty = true; markConfigDirty();
+  el('#siteSettingsModal').classList.remove('show');
+  showToast('ปรับรูปแบบแล้ว — อย่าลืมกด "บันทึกการแก้ไข" เพื่อส่งขึ้นเซิร์ฟเวอร์ให้ทุกเครื่องเห็น');
+});
+
+// ----- โหลดค่าที่เคยแก้ไขไว้ (จากเครื่องนี้ก่อน แล้วค่อยเช็กจากเซิร์ฟเวอร์ทับถ้าใหม่กว่า) -----
+function applyConfig(cfg){
+  if(!cfg) return;
+  if(cfg.categoryTitles){
+    Object.keys(CAT_TITLES).forEach(k => delete CAT_TITLES[k]);
+    Object.assign(CAT_TITLES, cfg.categoryTitles);
+  }
+  if(cfg.items && cfg.items.length){
+    CHECKLIST.length = 0;
+    cfg.items.forEach(it => CHECKLIST.push(it));
+    syncState();
+  }
+  if(cfg.pin) EDIT_PIN = cfg.pin;
+  if(cfg.siteText) Object.assign(SITE_TEXT, cfg.siteText);
+}
+async function loadRemoteConfig(){
+  try{
+    const raw = localStorage.getItem('iso_em_config_override_v1');
+    if(raw) applyConfig(JSON.parse(raw));
+  }catch(e){}
+  renderSiteText();
+  const configured = APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf('PASTE_YOUR') === -1;
+  if(!configured) return;
+  try{
+    const resp = await fetch(APPS_SCRIPT_URL + '?action=getConfig');
+    if(resp.ok){
+      const data = await resp.json();
+      if(data && data.ok && data.config){
+        applyConfig(data.config);
+        localStorage.setItem('iso_em_config_override_v1', JSON.stringify(data.config));
+        renderSiteText();
+        renderChecklist();
+        loadDraft();
+        updateProgress();
+      }
+    }
+  }catch(e){}
+}
+
+// ----- init -----
+renderChecklist();
+if(!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('PASTE_YOUR') !== -1){
+  el('#configWarning').style.display = 'block';
+}
+loadDraft();
+wireAfterRender();
+updateProgress();
+flushPending();
+loadRemoteConfig();
+window.addEventListener('online', flushPending);
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('serviceworker.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
