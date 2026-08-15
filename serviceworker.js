@@ -1,6 +1,6 @@
 // Service worker: เก็บ cache หน้าแอปไว้ใช้งานแบบออฟไลน์ (ตัวแอปเท่านั้น
 // การส่งผลตรวจสอบยังต้องมีอินเทอร์เน็ตเพื่อบันทึกเข้า Google ชีตแบบเรียลไทม์)
-const CACHE_NAME = 'iso-easymoney-v4';
+const CACHE_NAME = 'iso-easymoney-v7';
 const APP_SHELL = [
   './',
   './index.html',
