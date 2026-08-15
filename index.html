@@ -67,6 +67,11 @@ button{font-family:inherit;}
   background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.35);
   border-radius:8px; padding:3px 9px; font-size:11px; font-weight:700;
 }
+/* ปุ่มแชร์ลิงก์ตั้งค่า เน้นสีให้เห็นชัดกว่าปุ่มอื่นในแถบเดียวกัน */
+.edit-banner button.share-banner-btn{
+  background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+  border-color:var(--gold-dark); color:#3d2a00; font-weight:800;
+}
 
 .progress-wrap{
   background:var(--cream);
@@ -158,8 +163,9 @@ main{max-width:640px;margin:0 auto;padding:14px 0 4px;}
 .cat-edit-row input{flex:1;padding:8px 10px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:inherit;}
 .cat-edit-row button{flex-shrink:0;padding:0 12px;border-radius:9px;font-size:12px;font-weight:700;border:none;}
 
-#siteSettingsModal .modal-card{max-width:440px;max-height:88vh;overflow-y:auto;text-align:left;}
-#siteSettingsModal h3{text-align:center;}
+#siteSettingsModal .modal-card,#shareModal .modal-card{max-width:440px;max-height:88vh;overflow-y:auto;text-align:left;}
+#siteSettingsModal h3,#shareModal h3{text-align:center;}
+#shareModal #ssQrWrap svg{margin:0 auto;max-width:230px;height:auto;}
 .ss-label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin:14px 0 4px;text-align:left;}
 .ss-label:first-of-type{margin-top:0;}
 .ss-input{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:inherit;box-sizing:border-box;}
@@ -334,6 +340,7 @@ footer{max-width:640px;margin:18px auto 0;padding:0 16px;text-align:center;color
     <button id="saveConfigBtn">บันทึกการแก้ไข</button>
     <button id="changePinBtn">เปลี่ยนรหัสผ่าน</button>
     <button id="exitEditBtn">ออกจากโหมดนี้</button>
+    <button id="shareLinkBtn" class="share-banner-btn">🔗 แชร์ลิงก์ตั้งค่า</button>
   </div>
   <div class="progress-wrap">
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
@@ -448,12 +455,22 @@ footer{max-width:640px;margin:18px auto 0;padding:0 16px;text-align:center;color
     <label class="ss-label">ข้อความท้ายเอกสาร / ท้ายหน้าแอป</label>
     <textarea id="ssFooter" class="ss-textarea"></textarea>
 
-    <hr class="ss-divider">
-    <label class="ss-label">แชร์การตั้งค่าของเครื่องนี้ไปเครื่องอื่น</label>
-    <p class="ss-hint">วิธีง่ายสุด: กด "แชร์ลิงก์ตั้งค่า" ส่งผ่าน LINE/อีเมลได้เลย หรือให้อีกเครื่องใช้กล้องสแกน QR ด้านล่าง — ปลายทางแค่แตะลิงก์/สแกนแล้วใส่รหัสผ่านยืนยัน ไม่ต้องคัดลอกข้อความเอง (ใช้ได้แม้ยังไม่ได้เชื่อมเซิร์ฟเวอร์)</p>
-    <button type="button" id="ssShareLinkBtn" style="width:100%;margin-top:2px;padding:10px;border-radius:9px;font-size:13px;font-weight:800;border:none;background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;">🔗 แชร์ลิงก์ตั้งค่า</button>
-    <div id="ssQrWrap" style="margin-top:10px;text-align:center;"></div>
-    <p class="ss-hint" id="ssQrTooLong" style="display:none;color:var(--red-dark);">ลิงก์ยาวเกินไปสำหรับ QR (มีการแก้ไขหมวด/หัวข้อ หรือเปลี่ยนโลโก้อยู่) ใช้ปุ่ม "แชร์ลิงก์ตั้งค่า" ด้านบนแทนได้ (ยังใช้งานได้ปกติ)</p>
+    <div class="modal-actions" style="margin-top:18px;">
+      <button class="btn-secondary" id="ssCancelBtn">ปิด</button>
+      <button class="btn-primary" id="ssSaveBtn">บันทึกการตั้งค่า</button>
+    </div>
+  </div>
+</div>
+
+<!-- หน้าต่างแชร์ลิงก์ตั้งค่า (เปิดจากปุ่มในแถบเครื่องมือโหมดแก้ไข) -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal-card">
+    <h3>แชร์การตั้งค่าไปเครื่องอื่น</h3>
+    <p class="ss-hint">กดปุ่มด้านล่างเพื่อส่งลิงก์ผ่าน LINE/อีเมล หรือให้อีกเครื่องใช้กล้องมือถือสแกน QR — ปลายทางแค่แตะลิงก์/สแกน แล้วใส่รหัสผ่านยืนยัน ระบบจะตั้งค่าให้เองทันที ไม่ต้องคัดลอกข้อความ (ใช้ได้แม้ยังไม่ได้เชื่อมเซิร์ฟเวอร์)</p>
+    <button type="button" id="ssShareLinkBtn" style="width:100%;margin-top:2px;padding:11px;border-radius:9px;font-size:13.5px;font-weight:800;border:none;background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;">🔗 แชร์ลิงก์ตั้งค่า</button>
+    <div id="ssQrWrap" style="margin-top:12px;text-align:center;"></div>
+    <p class="ss-hint" id="ssLinkLen" style="text-align:center;margin-top:4px;"></p>
+    <p class="ss-hint" id="ssQrTooLong" style="display:none;color:var(--red-dark);">เนื้อหาที่แชร์ยาวเกินความจุของ QR ใช้ปุ่ม "แชร์ลิงก์ตั้งค่า" ด้านบนแทนได้ (ลิงก์ยังใช้งานได้ตามปกติ)</p>
 
     <details style="margin-top:12px;">
       <summary style="font-size:11px;color:var(--muted);cursor:pointer;">หรือคัดลอกเป็นโค้ดข้อความแทน (ถ้าแชร์ลิงก์/สแกน QR ไม่สะดวก)</summary>
@@ -461,13 +478,14 @@ footer{max-width:640px;margin:18px auto 0;padding:0 16px;text-align:center;color
       <button type="button" id="ssCopyBtn" style="width:100%;margin-top:6px;padding:9px;border-radius:9px;font-size:12px;font-weight:700;border:1.5px solid var(--border);background:#fff;color:var(--muted);">คัดลอกโค้ดตั้งค่า</button>
     </details>
 
-    <label class="ss-label" style="margin-top:14px;">นำเข้าการตั้งค่าจากเครื่องอื่น (ถ้าไม่ได้มาจากลิงก์/QR)</label>
-    <textarea id="ssImportCode" class="ss-textarea" placeholder="วางโค้ดตั้งค่าที่ได้รับมาที่นี่"></textarea>
-    <button type="button" id="ssImportBtn" style="width:100%;margin-top:6px;padding:9px;border-radius:9px;font-size:12px;font-weight:700;border:1.5px solid var(--border);background:#fff;color:var(--muted);">นำเข้าโค้ดนี้</button>
+    <hr class="ss-divider">
+    <label class="ss-label">นำเข้าการตั้งค่าจากเครื่องอื่น</label>
+    <p class="ss-hint">ใช้เฉพาะกรณีได้รับมาเป็นโค้ด/ลิงก์แบบข้อความ (ถ้าแตะลิงก์หรือสแกน QR ได้อยู่แล้ว ไม่ต้องใช้ช่องนี้)</p>
+    <textarea id="ssImportCode" class="ss-textarea" placeholder="วางโค้ดหรือลิงก์ตั้งค่าที่ได้รับมาที่นี่"></textarea>
+    <button type="button" id="ssImportBtn" style="width:100%;margin-top:6px;padding:9px;border-radius:9px;font-size:12px;font-weight:700;border:1.5px solid var(--border);background:#fff;color:var(--muted);">นำเข้าโค้ด/ลิงก์นี้</button>
 
     <div class="modal-actions" style="margin-top:18px;">
-      <button class="btn-secondary" id="ssCancelBtn">ปิด</button>
-      <button class="btn-primary" id="ssSaveBtn">บันทึกการตั้งค่า</button>
+      <button class="btn-secondary" id="shareCloseBtn">ปิด</button>
     </div>
   </div>
 </div>
@@ -521,17 +539,73 @@ const DEFAULT_ITEMS_JSON = JSON.stringify(CHECKLIST.map(it=>({no:it.no, cat:it.c
 const DEFAULT_CAT_TITLES_JSON = JSON.stringify(CAT_TITLES);
 
 // ----- นำเข้าการตั้งค่าจากลิงก์ (#import=...) ที่แชร์มาจากเครื่องอื่น -----
-// อ่านตั้งแต่ต้นไฟล์ก่อนวาดหน้าจอ แล้วเก็บพักไว้ก่อน (pendingImportConfig)
+// อ่าน token ตั้งแต่ต้นไฟล์ก่อนวาดหน้าจอ แล้วเก็บพักไว้ก่อน
 // รอให้ผู้ใช้ยืนยัน + กรอกรหัสผ่านก่อน ค่อยนำไปใช้จริงตอนท้าย init (กันลิงก์หลุด/ถูกส่งต่อโดยไม่ได้ตั้งใจ)
 let pendingImportConfig = null;
+let pendingImportToken = null;
+// ธงกันเซิร์ฟเวอร์ทับค่าที่กำลังนำเข้าจากลิงก์:
+// getConfig ถูกยิงตั้งแต่ตอนเปิดแอป แต่กว่าจะตอบกลับ ผู้ใช้อาจนำเข้าค่าจากลิงก์เสร็จไปแล้ว
+// ถ้าปล่อยให้ค่าเก่าจากเซิร์ฟเวอร์มาทับ จะทั้งเขียนทับค่าในจอและเขียนทับ localStorage
+// ทำให้ค่าที่เพิ่งนำเข้าหายไปทันทีที่รีโหลด (นี่คือสาเหตุที่แชร์ลิงก์แล้ว "ไม่สำเร็จ")
+let suppressRemoteConfig = false;
+// ธงบอกว่าค่าในเครื่องนี้ยังส่งขึ้นเซิร์ฟเวอร์ไม่สำเร็จ (ค่าในเครื่องใหม่กว่าบนเซิร์ฟเวอร์)
+const PENDING_PUSH_KEY = 'iso_em_config_pending_push_v1';
 (function readImportFromLink(){
   const m = (location.hash || '').match(/^#import=(.+)$/);
   if(!m) return;
   history.replaceState(null, '', location.pathname + location.search); // ล้าง hash ทันทีกันนำเข้าซ้ำตอนรีเฟรช/แชร์ URL ต่อ
-  try{
-    pendingImportConfig = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
-  }catch(e){ pendingImportConfig = null; }
+  pendingImportToken = decodeURIComponent(m[1]);
+  suppressRemoteConfig = true; // ตั้งทันทีแบบ sync ก่อน getConfig จะตอบกลับ
 })();
+
+// ---- แปลงการตั้งค่าเป็น token สำหรับใส่ในลิงก์ ----
+// ใช้ base64url (A-Z a-z 0-9 - _) จึงไม่ต้อง encodeURIComponent ซึ่งเดิมทำให้ลิงก์ยาวขึ้นอีก ~10%
+// และบีบอัด gzip ก่อน ทำให้ลิงก์ที่มีเนื้อหาเช็คลิสต์ (แก้หมวด/หัวข้อ) สั้นลงหลายเท่า
+// ตัวอักษรตัวแรกเป็นตัวบอกชนิด: z = gzip, r = ไม่บีบอัด (โค้ดเก่าขึ้นต้นด้วย "eyJ" เสมอ จึงไม่ชนกัน)
+function b64urlFromBytes(bytes){
+  let bin = '';
+  const CH = 0x8000;
+  for(let i=0; i<bytes.length; i+=CH){
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i+CH));
+  }
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function bytesFromB64url(s){
+  s = s.replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length % 4) s += '=';
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for(let i=0; i<bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function encodeShareToken(payload){
+  const bytes = new TextEncoder().encode(JSON.stringify(payload));
+  if(typeof CompressionStream === 'function'){
+    try{
+      const cs = new CompressionStream('gzip');
+      const writer = cs.writable.getWriter();
+      writer.write(bytes); writer.close();
+      const buf = await new Response(cs.readable).arrayBuffer();
+      return 'z' + b64urlFromBytes(new Uint8Array(buf));
+    }catch(e){ /* เบราว์เซอร์เก่า -> ใช้แบบไม่บีบอัด */ }
+  }
+  return 'r' + b64urlFromBytes(bytes);
+}
+async function decodeShareToken(token){
+  const kind = token.charAt(0);
+  if(kind === 'z'){
+    const ds = new DecompressionStream('gzip');
+    const writer = ds.writable.getWriter();
+    writer.write(bytesFromB64url(token.slice(1))); writer.close();
+    const buf = await new Response(ds.readable).arrayBuffer();
+    return JSON.parse(new TextDecoder().decode(buf));
+  }
+  if(kind === 'r'){
+    return JSON.parse(new TextDecoder().decode(bytesFromB64url(token.slice(1))));
+  }
+  // รูปแบบเดิม (base64 ธรรมดา) ยังรองรับ เผื่อมีลิงก์/โค้ดเก่าที่แชร์ไปแล้ว
+  return JSON.parse(decodeURIComponent(escape(atob(token))));
+}
 
 const state = { photo: null };
 function syncState(){
@@ -1152,7 +1226,7 @@ el('#gearBtn').addEventListener('click', ()=>{
 });
 el('#pinCancelBtn').addEventListener('click', ()=>{
   el('#pinModal').classList.remove('show');
-  pendingImportConfig = null; // ยกเลิกการนำเข้าที่รอยืนยันอยู่ด้วย (ถ้ามี)
+  if(pendingImportConfig){ pendingImportConfig = null; suppressRemoteConfig = false; } // ยกเลิกการนำเข้าที่รอยืนยันอยู่
 });
 el('#pinConfirmBtn').addEventListener('click', async ()=>{
   if(el('#pinInput').value !== EDIT_PIN){
@@ -1217,8 +1291,14 @@ async function saveConfig(extra){
       method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(configPayload)
     });
     const data = await resp.json();
+    // ส่งขึ้นเซิร์ฟเวอร์สำเร็จแล้ว เคลียร์ธง "ยังค้างส่ง" ทิ้ง
+    if(data && data.ok){ try{ localStorage.removeItem(PENDING_PUSH_KEY); }catch(e){} }
+    else { try{ localStorage.setItem(PENDING_PUSH_KEY, '1'); }catch(e){} }
     return data;
   }catch(e){
+    // ส่งไม่สำเร็จ -> จำไว้ว่าค่าในเครื่องนี้ใหม่กว่าบนเซิร์ฟเวอร์
+    // เพื่อไม่ให้รอบหน้าที่เปิดแอป ค่าเก่าจากเซิร์ฟเวอร์มาทับค่าที่เพิ่งตั้ง/นำเข้าไว้
+    try{ localStorage.setItem(PENDING_PUSH_KEY, '1'); }catch(e){}
     showToast('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ บันทึกไว้ในเครื่องนี้ก่อนแล้ว');
     return {ok:true, localOnly:true};
   }
@@ -1269,8 +1349,6 @@ function openSiteSettings(){
   el('#ssTitle2').value = SITE_TEXT.headerTitle2;
   el('#ssSub').value = SITE_TEXT.headerSub;
   el('#ssFooter').value = SITE_TEXT.footerText;
-  refreshShareOutputs();
-  el('#ssImportCode').value = '';
   el('#siteSettingsModal').classList.add('show');
 }
 el('#siteSettingsBtn').addEventListener('click', openSiteSettings);
@@ -1303,7 +1381,7 @@ el('#ssLogoInput').addEventListener('change', (e)=>{
   e.target.value = '';
 });
 
-function buildShareCode(){
+function buildSharePayload(){
   // ใส่หมวด/หัวข้อ (items/categoryTitles) ลงโค้ดเฉพาะตอนที่ถูกแก้ไขไปจากค่าเริ่มต้นของแอปเท่านั้น
   // เพราะเนื้อหาเช็คลิสต์ 24 ข้อเหมือนกันอยู่แล้วทุกเครื่องที่ใช้แอปตัวเดียวกัน ไม่ต้องส่งซ้ำ
   // ทำให้โค้ดที่ใช้แชร์แค่โลโก้/ข้อความ/รหัสผ่านสั้นลงมาก
@@ -1313,30 +1391,39 @@ function buildShareCode(){
   const payload = { pin: EDIT_PIN, siteText: SITE_TEXT };
   if(catsChanged) payload.categoryTitles = CAT_TITLES;
   if(itemsChanged) payload.items = itemsNow;
-  try{ return btoa(unescape(encodeURIComponent(JSON.stringify(payload)))); }catch(e){ return ''; }
+  return payload;
 }
+function buildShareCode(){
+  try{ return btoa(unescape(encodeURIComponent(JSON.stringify(buildSharePayload())))); }catch(e){ return ''; }
+}
+let currentShareLink = '';
 // สร้างลิงก์+โค้ดตั้งค่าล่าสุด แล้ววาดเป็น QR ให้อีกเครื่องสแกนได้เลย (โดยไม่ต้องคัดลอกข้อความเอง)
-// ถ้าโค้ดยาวเกินไป (เคยแก้หมวด/หัวข้อ หรือเปลี่ยนโลโก้) จะซ่อน QR ไว้แล้วให้ใช้ปุ่มแชร์ลิงก์/คัดลอกโค้ดแทน
-function refreshShareOutputs(){
-  const code = buildShareCode();
-  el('#ssExportCode').value = code;
-  const link = location.origin + location.pathname + '#import=' + encodeURIComponent(code);
-  if(link.length > 1800){
-    el('#ssQrWrap').innerHTML = '';
-    el('#ssQrTooLong').style.display = 'block';
-  } else {
-    el('#ssQrTooLong').style.display = 'none';
+// QR มีความจุจำกัด ถ้าลิงก์ยาวเกินความจุจริงๆ (ลองทั้ง M และ L แล้วไม่พอ) ค่อยซ่อน QR
+// แล้วให้ใช้ปุ่มแชร์ลิงก์แทน (ลิงก์ยังใช้งานได้ปกติแม้ QR จะสแกนไม่ได้)
+async function refreshShareOutputs(){
+  el('#ssExportCode').value = buildShareCode();
+  const token = await encodeShareToken(buildSharePayload());
+  const link = location.origin + location.pathname + '#import=' + token; // base64url ปลอดภัยกับ URL อยู่แล้ว ไม่ต้อง encode ซ้ำ
+  currentShareLink = link;
+  const wrap = el('#ssQrWrap');
+  let drawn = false;
+  for(const ec of ['M','L']){
     try{
-      const qr = qrcode(0, 'M');
+      const qr = qrcode(0, ec);
       qr.addData(link);
       qr.make();
-      el('#ssQrWrap').innerHTML = qr.createSvgTag(4);
-    }catch(e){ el('#ssQrWrap').innerHTML = ''; }
+      wrap.innerHTML = qr.createSvgTag(4);
+      drawn = true;
+      break;
+    }catch(e){ /* ความจุไม่พอที่ระดับนี้ ลองระดับถัดไป */ }
   }
+  if(!drawn) wrap.innerHTML = '';
+  el('#ssQrTooLong').style.display = drawn ? 'none' : 'block';
+  el('#ssLinkLen').textContent = 'ความยาวลิงก์ ' + link.length + ' ตัวอักษร';
   return link;
 }
-el('#ssShareLinkBtn').addEventListener('click', async ()=>{
-  const link = refreshShareOutputs();
+async function doShareLink(){
+  const link = currentShareLink || await refreshShareOutputs();
   try{
     if(navigator.share){
       await navigator.share({
@@ -1352,11 +1439,22 @@ el('#ssShareLinkBtn').addEventListener('click', async ()=>{
     await navigator.clipboard.writeText(link);
     showToast('คัดลอกลิงก์แล้ว วางในแอปแชทเพื่อส่งได้เลย');
   }catch(e){
-    showToast('คัดลอกไม่สำเร็จ ลองแตะเลือกโค้ดในช่อง "คัดลอกเป็นโค้ดข้อความแทน" ด้านล่าง');
+    showToast('คัดลอกไม่สำเร็จ ลองใช้ช่อง "คัดลอกเป็นโค้ดข้อความแทน" ด้านล่าง');
   }
-});
+}
+el('#ssShareLinkBtn').addEventListener('click', doShareLink);
+
+// ----- หน้าต่าง "แชร์ลิงก์ตั้งค่า" (เปิดจากแถบเครื่องมือโหมดแก้ไข) -----
+async function openShareModal(){
+  el('#ssImportCode').value = '';
+  el('#shareModal').classList.add('show');
+  el('#ssQrWrap').innerHTML = '<p class="ss-hint" style="text-align:center;">กำลังสร้างลิงก์…</p>';
+  await refreshShareOutputs();
+}
+el('#shareLinkBtn').addEventListener('click', openShareModal);
+el('#shareCloseBtn').addEventListener('click', ()=> el('#shareModal').classList.remove('show'));
 el('#ssCopyBtn').addEventListener('click', async ()=>{
-  refreshShareOutputs();
+  await refreshShareOutputs();
   el('#ssExportCode').select();
   try{
     await navigator.clipboard.writeText(el('#ssExportCode').value);
@@ -1366,11 +1464,16 @@ el('#ssCopyBtn').addEventListener('click', async ()=>{
   }
 });
 el('#ssImportBtn').addEventListener('click', async ()=>{
-  const code = el('#ssImportCode').value.trim();
-  if(!code){ showToast('กรุณาวางโค้ดตั้งค่าก่อน'); return; }
+  let code = el('#ssImportCode').value.trim();
+  if(!code){ showToast('กรุณาวางโค้ดหรือลิงก์ตั้งค่าก่อน'); return; }
+  // เผื่อผู้ใช้วาง "ลิงก์" เต็มๆ มาแทนโค้ด ให้ดึงเฉพาะส่วน token ออกมาให้เอง
+  const linkMatch = code.match(/#import=(.+)$/);
+  if(linkMatch) code = decodeURIComponent(linkMatch[1]);
   let cfg;
-  try{ cfg = JSON.parse(decodeURIComponent(escape(atob(code)))); }
-  catch(e){ showToast('โค้ดตั้งค่าไม่ถูกต้อง'); return; }
+  try{ cfg = await decodeShareToken(code); }
+  catch(e){ cfg = null; }
+  if(!cfg || typeof cfg !== 'object'){ showToast('โค้ด/ลิงก์ตั้งค่าไม่ถูกต้อง หรือถูกตัดทอนระหว่างส่ง'); return; }
+  suppressRemoteConfig = true; // กันค่าเก่าจากเซิร์ฟเวอร์ที่ยังค้างอยู่มาทับค่าที่เพิ่งนำเข้า
   applyConfig(cfg);
   // สำคัญ: ล้างค่าที่ค้างอยู่ในฟอร์ม และเติมค่าที่เพิ่งนำเข้าใหม่ลงในทุกช่อง
   // (ก่อนหน้านี้ช่องกรอกยังเป็นค่าเก่าอยู่ ถ้าผู้ใช้กดปุ่ม "บันทึกการตั้งค่า" ต่อ
@@ -1384,7 +1487,7 @@ el('#ssImportBtn').addEventListener('click', async ()=>{
   el('#ssFooter').value = SITE_TEXT.footerText;
   renderSiteText();
   renderChecklist();
-  refreshShareOutputs();
+  await refreshShareOutputs();
   el('#ssImportCode').value = '';
   configDirty = true; markConfigDirty();
   // บันทึกให้ทันทีแทนที่จะรอให้ผู้ใช้กดปุ่มซ้ำอีกสองครั้ง (จุดที่เคยทำให้ค่าที่นำเข้าหายไป)
@@ -1430,18 +1533,33 @@ function applyConfig(cfg){
   if(cfg.siteText) Object.assign(SITE_TEXT, cfg.siteText);
 }
 async function loadRemoteConfig(){
+  let hadLocal = false;
   try{
     const raw = localStorage.getItem('iso_em_config_override_v1');
-    if(raw) applyConfig(JSON.parse(raw));
+    if(raw){ applyConfig(JSON.parse(raw)); hadLocal = true; }
   }catch(e){}
   renderSiteText();
   const configured = APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf('PASTE_YOUR') === -1;
   if(!configured) return;
+  // ถ้าครั้งก่อนส่งค่าขึ้นเซิร์ฟเวอร์ไม่สำเร็จ แปลว่าค่าในเครื่องนี้ใหม่กว่าบนเซิร์ฟเวอร์
+  // ห้ามดึงค่าเก่าจากเซิร์ฟเวอร์มาทับ ให้ลองส่งค่าที่ค้างอยู่ขึ้นไปใหม่แทน
+  let pendingPush = false;
+  try{ pendingPush = localStorage.getItem(PENDING_PUSH_KEY) === '1'; }catch(e){}
+  if(pendingPush && hadLocal){
+    suppressRemoteConfig = true;
+    renderChecklist();
+    saveConfig().then(d=>{
+      if(d && d.ok && !d.localOnly) showToast('ส่งการตั้งค่าที่ค้างอยู่ขึ้นเซิร์ฟเวอร์เรียบร้อยแล้ว');
+    }).catch(()=>{});
+    return;
+  }
   try{
     const resp = await fetch(APPS_SCRIPT_URL + '?action=getConfig');
     if(resp.ok){
       const data = await resp.json();
       if(data && data.ok && data.config){
+        // ถ้ากำลังนำเข้าค่าจากลิงก์แชร์อยู่ (หรือเพิ่งนำเข้าเสร็จ) ห้ามเอาค่าเก่าจากเซิร์ฟเวอร์มาทับ
+        if(suppressRemoteConfig) return;
         applyConfig(data.config);
         localStorage.setItem('iso_em_config_override_v1', JSON.stringify(data.config));
         renderSiteText();
@@ -1467,10 +1585,21 @@ window.addEventListener('online', flushPending);
 
 // ถ้าเปิดแอปมาจากลิงก์แชร์การตั้งค่า (#import=...) ให้ถามยืนยันก่อน แล้วให้กรอกรหัสผ่านยืนยันสิทธิ์
 // (ใช้รหัสผ่านของ "เครื่องนี้" เป็นตัวอนุญาต เพื่อไม่ให้ลิงก์ที่หลุด/ถูกส่งต่อเปลี่ยนค่าได้โดยไม่มีใครยืนยัน)
-if(pendingImportConfig){
-  const p = pendingImportConfig;
-  let summary = 'จะตั้งชื่อ/ข้อความหัวแอปเป็น: ' + ((p.siteText && p.siteText.headerSub) || SITE_TEXT.headerSub);
-  if(p.items) summary += '\n(รวมหมวด/หัวข้อเช็คลิสต์ที่เคยแก้ไขด้วย)';
+(async function runImportFromLink(){
+  if(!pendingImportToken) return;
+  const token = pendingImportToken;
+  pendingImportToken = null;
+  let cfg = null;
+  try{ cfg = await decodeShareToken(token); }catch(e){ cfg = null; }
+  if(!cfg || typeof cfg !== 'object'){
+    suppressRemoteConfig = false;
+    showToast('ลิงก์ตั้งค่าไม่ถูกต้องหรือถูกตัดทอนระหว่างส่ง กรุณาขอลิงก์ใหม่อีกครั้ง');
+    return;
+  }
+  pendingImportConfig = cfg;
+  let summary = 'จะตั้งชื่อ/ข้อความหัวแอปเป็น: ' + ((cfg.siteText && cfg.siteText.headerSub) || SITE_TEXT.headerSub);
+  if(cfg.categoryTitles) summary += '\n- รวมชื่อหมวดที่แก้ไขไว้';
+  if(cfg.items) summary += '\n- รวมหัวข้อ/เกณฑ์เช็คลิสต์ที่แก้ไขไว้ (' + cfg.items.length + ' ข้อ)';
   const ok = confirm('พบลิงก์นำเข้าการตั้งค่าแอป\n\n' + summary + '\n\nกด "ตกลง" แล้วใส่รหัสผ่านเพื่อยืนยันการนำเข้า');
   if(ok){
     el('#pinInput').value = '';
@@ -1478,8 +1607,9 @@ if(pendingImportConfig){
     setTimeout(()=>el('#pinInput').focus(), 100);
   } else {
     pendingImportConfig = null;
+    suppressRemoteConfig = false;
   }
-}
+})();
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
