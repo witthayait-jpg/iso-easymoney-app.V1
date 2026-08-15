@@ -923,6 +923,15 @@ async function generatePdfBlob(payload){
   buildReportView(payload);
   const node = el('#reportView');
   node.style.left = '0px'; node.style.top = '0px'; node.style.zIndex = '-1'; node.style.position='fixed';
+  // รอให้ฟอนต์ Noto Sans Thai โหลด/สลับ (swap) เสร็จจริงก่อนแคปภาพเสมอ (ไม่ใช่แค่หน่วงเวลาคงที่)
+  // กันปัญหาบางหัวข้อที่มีตัวอักษรละติน/สัญลักษณ์ปนเยอะ (เช่นเครื่องหมายคำพูด) โดนแคปด้วยฟอนต์สำรอง
+  // ของเบราว์เซอร์ไปก่อนที่ฟอนต์จริงจะโหลดเสร็จ ทำให้ตัวหนังสือข้อนั้นขนาด/รูปแบบต่างจากข้ออื่น
+  try{
+    await Promise.race([
+      document.fonts.ready,
+      new Promise(r=>setTimeout(r, 2000)) // กันค้างถ้า fonts.ready ไม่ resolve ด้วยเหตุผลใดก็ตาม
+    ]);
+  }catch(e){}
   await new Promise(r=>setTimeout(r, 60));
 
   // เก็บตำแหน่งของแต่ละบล็อก (หัวรายงาน/สรุปผล/แต่ละข้อ/footer) ไว้ก่อนแคป
