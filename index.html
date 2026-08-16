@@ -129,12 +129,18 @@ main{max-width:640px;margin:0 auto;padding:14px 0 4px;}
 .photo-actions button{flex:1;padding:9px;border-radius:10px;font-size:12.3px;font-weight:700;border:1.5px solid var(--border);background:#fff;color:var(--muted);}
 .photo-actions button.danger{color:var(--red-dark);border-color:var(--red-light);}
 
+.draft-bar{margin:0 16px 12px;padding:10px 14px;background:var(--gold-light);border:1px solid var(--gold);border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}
+.draft-hint{font-size:11.8px;color:#7a5300;font-weight:600;line-height:1.4;flex:1;min-width:165px;}
+.draft-actions{display:flex;gap:6px;flex-shrink:0;}
+.draft-actions button{padding:7px 11px;border-radius:9px;font-size:11.5px;font-weight:700;border:1.5px solid var(--gold-dark);background:#fff;color:var(--gold-dark);cursor:pointer;}
+.draft-actions #clearDraftBtn{border-color:var(--red-light);color:var(--red-dark);}
 .cat-nav{display:flex;gap:8px;margin:0 16px 14px;overflow-x:auto;padding-bottom:2px;}
 .cat-nav button{
   flex:1; white-space:nowrap; background:#fff; border:1.5px solid var(--border);
   color:var(--muted); font-weight:700; font-size:12.5px; padding:9px 8px; border-radius:11px;
 }
-.cat-nav button.active{background:var(--red);border-color:var(--red);color:#fff;}
+.cat-nav button.active{background:var(--red);border:3px solid var(--gold);color:#fff;box-shadow:0 0 0 1px var(--gold-dark),0 2px 8px rgba(255,169,21,.45);font-weight:800;}
+.cat-section[hidden]{display:none;}
 
 .cat-divider{
   margin:22px 16px 10px; padding:9px 14px; border-radius:11px;
@@ -292,6 +298,10 @@ main{max-width:640px;margin:0 auto;padding:14px 0 4px;}
   width:100%;padding:12px;border:1.5px solid var(--border);border-radius:10px;font-size:16px;
   text-align:center;letter-spacing:3px;margin-bottom:14px;font-family:inherit;
 }
+.scope-row{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;margin-bottom:8px;font-size:13px;color:var(--ink);cursor:pointer;line-height:1.45;}
+.scope-row input{margin-top:2px;width:18px;height:18px;flex-shrink:0;accent-color:var(--red);}
+.scope-row small{color:var(--muted);font-weight:600;}
+.scope-row.scope-all{background:var(--red-light);border-color:var(--red);}
 
 footer{max-width:640px;margin:18px auto 0;padding:0 16px;text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;}
 
@@ -394,6 +404,14 @@ footer{max-width:640px;margin:18px auto 0;padding:0 16px;text-align:center;color
       <div id="photoBox"><button type="button" class="photo-btn" id="photoBtn">📷 ถ่ายภาพ / เลือกรูปผู้ตรวจสอบ</button></div>
     </div>
   </section>
+
+  <div class="draft-bar">
+    <span class="draft-hint">💾 ระบบบันทึกอัตโนมัติ — ปิดแอปแล้วเปิดกลับมาทำต่อได้ ข้อมูลไม่หาย</span>
+    <div class="draft-actions">
+      <button type="button" id="saveDraftBtn">บันทึกค้างไว้</button>
+      <button type="button" id="clearDraftBtn">ล้าง/เริ่มใหม่</button>
+    </div>
+  </div>
 
   <nav class="cat-nav" id="catNav"></nav>
 
@@ -511,6 +529,19 @@ footer{max-width:640px;margin:18px auto 0;padding:0 16px;text-align:center;color
   </div>
 </div>
 
+<div class="modal-overlay" id="reportScopeModal">
+  <div class="modal-card" style="max-width:400px;text-align:left;">
+    <h3 style="text-align:center;">เลือกหมวดที่จะออกรายงาน</h3>
+    <p class="ss-hint">ติ๊กเฉพาะหมวดที่ต้องการออกเป็น PDF จะออกทั้งหมด หรือเฉพาะบางหมวดก็ได้ (ระบบจะตรวจว่าติ๊กผลครบเฉพาะหมวดที่เลือกเท่านั้น)</p>
+    <label class="scope-row scope-all"><input type="checkbox" id="scopeAll" checked> <span><b>ทั้งหมด</b></span></label>
+    <div id="scopeCatList"></div>
+    <div class="modal-actions" style="margin-top:18px;">
+      <button class="btn-secondary" id="scopeCancelBtn">ยกเลิก</button>
+      <button class="btn-primary" id="scopeConfirmBtn">บันทึกผล + สร้าง PDF</button>
+    </div>
+  </div>
+</div>
+
 <!-- เทมเพลตรายงาน PDF (อยู่นอกจอ ใช้ html2canvas แคปตอนกดส่งผล) -->
 <div id="reportView">
   <div class="rep-header">
@@ -557,12 +588,17 @@ let SITE_TEXT = {
   logo: null
 };
 
-const CHECKLIST = [{"no": 1, "title": "เอกสาร ISO (แฟ้ม 03)", "criteria": ["สารบัญเอกสารเป็นปัจจุบัน", "เรียงลำดับเอกสารตามสารบัญถูกต้อง", "เลขที่เอกสารเป็นปัจจุบัน", "การคั่น Index เอกสารมองเห็นได้ง่ายและชัดเจน"], "cat": 1}, {"no": 2, "title": "เอกสาร OB/NC (แฟ้ม 04)", "criteria": ["สารบัญเอกสารเป็นปัจจุบัน", "การจัดเรียงเอกสารตามปี พ.ศ. ที่ได้รับการตรวจ", "การคั่น Index เอกสารมองเห็นได้ง่ายและชัดเจน"], "cat": 1}, {"no": 3, "title": "เช็คเครื่องชั่ง, เลขที่รายงานตรวจสอบเครื่องชั่ง (รายไตรมาส)", "criteria": ["ตรวจสอบอุปกรณ์เครื่องชั่ง 5 รายการ", "ตรวจสอบความถูกต้องการบันทึกไฟล์ Excel", "ตรวจสอบเลขที่และอุปกรณ์ในใบตรวจสอบเครื่องชั่ง", "ตรวจสอบเอกสารเครื่องชั่งจากผู้จัดการเขตตามไตรมาส"], "cat": 1}, {"no": 4, "title": "เลขคุมเอกสารรายงานรับซื้อ / การลงนามลายเซ็น", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WI-TTS-TS-022-001 Rev.00", "ตรวจสอบเลขรับซื้อถูกต้อง (ไม่มี Z)", "การลงนามในเอกสารครบถ้วน ลายเซ็นและการลงเวลาในการจัดเก็บถูกต้อง", "การส่งมอบทองคำแท่ง 202 ให้ร้านทอง การลงนามและเวลาส่งมอบครบถ้วน"], "cat": 1}, {"no": 5, "title": "เลขคุมเอกสาร Carlog / ความถูกต้องการลงข้อมูล", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WI-TS-01-004 Rev.01", "ตรวจสอบการลงรายละเอียดข้อมูล", "การลงนามในเอกสารครบถ้วน"], "cat": 1}, {"no": 6, "title": "เลขคุมเอกสารเช็คลิสต์ / ความถูกต้องการตรวจอุปกรณ์", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WI-TS-01-001 Rev.04", "ตรวจสอบการลงรายละเอียดข้อมูล", "การลงนามในเอกสารครบถ้วน"], "cat": 1}, {"no": 7, "title": "เลขคุมเอกสารรายงานวัสดุสิ้นเปลืองประจำเดือน / ความถูกต้องการลงข้อมูล", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WI-TS-01-002 Rev.04", "ตรวจสอบยอดรับเข้า/จ่ายออก/จำนวนคงเหลือ/จำนวนที่เบิกใช้วัสดุสิ้นเปลือง มีความสอดคล้องกัน และการยกยอดไปเดือนถัดไปถูกต้อง", "ตรวจสอบการลงนาม ตำแหน่ง และลายเซ็นให้ครบถ้วนก่อนการจัดเก็บ"], "cat": 1}, {"no": 8, "title": "ตรวจสอบการบันทึก KPI", "criteria": ["ตรวจสอบการบันทึกคะแนน การหักคะแนน KPI สิ้นวัน/สิ้นเดือนให้ถูกต้อง", "ตรวจสอบเอกสารให้ถูกต้องตามเกณฑ์การหักคะแนน และต้องสอดคล้องกับ Carlog"], "cat": 1}, {"no": 9, "title": "Organization Chart, ปฏิทินการปฏิบัติงาน, การแบ่งหน้าที่การทำงาน", "criteria": ["ตรวจสอบตำแหน่ง ข้อมูลต่างๆ ในเอกสารให้ถูกต้องและเป็นปัจจุบัน", "ตรวจสอบปฏิทินการปฏิบัติงานและการแบ่งหน้าที่การทำงานให้สอดคล้องกัน", "การแก้ไขเอกสาร ตรวจสอบการลงนามเซ็นกำกับการแก้ไขให้ครบทุกจุด และการส่งตารางอัปเดตให้ผู้จัดการเขต"], "cat": 2}, {"no": 10, "title": "ตรวจสอบทะเบียนรับจำนำ, เอกสารธุรกรรมออนไลน์", "criteria": ["ตรวจสอบการสรุปทรัพย์ ชิ้นเล็ก, ชิ้นใหญ่, นาฬิกา, เบ็ดเตล็ด ให้ถูกต้องครบถ้วน", "การแก้ไขทะเบียนรับจำนำ ตรวจสอบลายเซ็นกำกับการแก้ไข และลายเซ็นผู้ตรวจสอบพร้อมการลงเวลา", "ตรวจสอบการลงนาม 3 ตำแหน่ง ในเอกสารธุรกรรมออนไลน์"], "cat": 2}, {"no": 11, "title": "ตรวจสอบการสรุปวาระประชุมให้สอดคล้องกับ Carlog และ KPI", "criteria": ["ตรวจสอบข้อมูลวาระการประชุมสาขา ม.ค. - ปัจจุบัน วาระของส่วนงานรักษาทรัพย์ มีการสรุปข้อมูลที่ถูกต้อง สอดคล้องกับเอกสาร Carlog, KPI และสามารถตรวจสอบย้อนหลังได้", "ตรวจสอบการจัดทำวาระการประชุมตามแบบฟอร์มที่กำหนด ไม่ดัดแปลงรูปแบบเพิ่มเติม"], "cat": 2}, {"no": 12, "title": "การบันทึกข้อมูลในไฟล์ \"ตารางบันทึกราคา-ปรับราคาทรัพย์วางขายสาขา (Ver2Mar)\"", "criteria": ["ตรวจสอบการบันทึกข้อมูล รหัสทรัพย์ รายละเอียด", "ตรวจสอบสถานะทรัพย์ว่าได้ลงข้อมูลครบถ้วน (เช่น ขายแล้ว, กำลังวางขาย ให้เป็นปัจจุบัน)", "ตรวจสอบหลักเกณฑ์การนับระยะเวลาในการขอ/ปรับราคา", "ตรวจสอบบันทึกเลขที่ใบ R หรือใบ T"], "cat": 2}, {"no": 13, "title": "ป้ายชี้บ่ง เดือน/ปี พ.ศ. หน้าตู้ไม้ ด้านข้างกรอบสแตนเลส", "criteria": ["ตรวจสอบการใช้กระดาษ A4 (สีขาว) ตัวอักษร Angsana New ขนาด 48", "ตรวจสอบขนาด กว้าง x ยาว 3x7 ซม.", "การระบุเดือนเริ่มต้น - สิ้นสุด ต้องครบถ้วนและเป็นปัจจุบัน"], "cat": 2}, {"no": 14, "title": "ป้ายชี้บ่ง เลขที่ตั๋วในกรอบสแตนเลสหน้าตู้ไม้", "criteria": ["ตรวจสอบการติดป้ายเลขที่ตั๋วหน้าตู้ไม้/คัพบอร์ดจัดเก็บทองคำ", "กรณีมีการจัดเก็บทรัพย์รับจำนำ 1 เดือน และต้องแยกเก็บในลิ้นชักไม้มากกว่า 1 ลิ้นชัก ต้องจัดทำป้ายเลขที่ โดยใช้กระดาษเทาขาว ขนาดกว้าง x ยาว : 3x4.5 ซม. ระบุเลขที่เริ่มต้น - สิ้นสุด", "กรณีจัดเก็บทั้งเดือนใน 1 ลิ้นชักไม้ ไม่ต้องระบุป้ายเลขที่ตั๋ว"], "cat": 2}, {"no": 15, "title": "ตรวจสอบการแพ็คทรัพย์รับจำนำชิ้นเล็ก, ชิ้นใหญ่, ทรัพย์ที่มีการ์ดรับประกัน GIA ใบเสร็จ", "criteria": ["สุ่มตรวจสอบทรัพย์ การแพ็คทรัพย์ชิ้นเล็กและชิ้นใหญ่ การลงนาม, การแม็กตั๋ว, การคาดเทปตั๋วจำนำฉบับย่อ", "ทรัพย์มีการ์ดรับประกัน ตรวจสอบการแพ็คและจัดเก็บทรัพย์ชิ้นเล็ก = การแพ็คทรัพย์แบบสมุด, การจัดเก็บทรัพย์ชิ้นใหญ่ตรวจสอบต้องซีลแบ่งช่องการ์ด", "ทรัพย์มีกล่อง เปิดด้านใดด้านหนึ่งหรือปิดถุงหมด", "ทรัพย์พิเศษ ทรัพย์แตกหักง่าย ตรวจสอบการรองบับเบิ้ลที่กล่องกรณีหยก หรือพื้นที่จัดเก็บตาม OPS-TS-002", "การติดป้ายชี้บ่งประสงค์ต่างๆ ในทรัพย์ เช่น ทรัพย์มีกล่อง ทรัพย์ที่ลูกค้าประสงค์ไม่ให้แยกออกจากกัน หรือทรัพย์ที่ไม่สามารถแยกซีลได้"], "cat": 2}, {"no": 16, "title": "การจัดเก็บทรัพย์ชิ้นใหญ่ ทรัพย์พิเศษ", "criteria": ["ตรวจสอบการจัดเก็บ ทรัพย์กล่องดำ ทรัพย์มีกล่อง หรือทรัพย์ชิ้นใหญ่ ต้องจัดวางฝั่งขวาในลิ้นชักไม้ปกติ หากไม่สามารถจัดเก็บได้ ให้แยกไปจัดเก็บในคัพบอร์ด หากคัพบอร์ดเต็มให้แยกกะบะ (พยายามหลีกเลี่ยงการแยกกะบะให้มากที่สุด)", "กรณีที่จัดเก็บไว้ในกล่องพลาสติก ตรวจสอบป้ายชี้บ่งหน้ากล่อง ระบุแค่เดือน/ปี และเลขที่ตั๋ว ระบุเฉพาะเดือนที่มีตั๋วรับจำนำอยู่ในกล่อง (พิมพ์หรือการเขียนด้วยปากกา)"], "cat": 2}, {"no": 17, "title": "ตรวจสอบนาฬิกาไม่มีกล่อง / ป้ายชี้บ่งหน้าตู้ไม้จัดเก็บนาฬิกาไม่มีกล่อง เดือน/ปี พ.ศ.", "criteria": ["ตรวจสอบการจัดเรียงทรัพย์", "ตรวจสอบโฟมยางและซองแพ็คทรัพย์ (ความแน่นของโฟม-ซอง, ทรงกลม-แบน)", "การจัดวางเม็ดมะยมตามรูปแบบการแพ็คทรงกลมกับทรงแบน", "ตรวจสอบการติดป้ายเดือน ป้ายเลขที่ตั๋วหน้าตู้ไม้ (เช่นเดียวกับข้อ 13-14)"], "cat": 3}, {"no": 18, "title": "ตรวจสอบนาฬิกามีกล่อง / ป้ายชี้บ่งหน้าตู้เหล็กเก็บนาฬิกา", "criteria": ["ตรวจสอบการแพ็คทรัพย์ ถุงสวมให้ขนาดพอดีกับกล่องนาฬิกา ไม่ใช้เทปใสประกอบถุงสวมเพื่อห่อหุ้มนาฬิกา ห่อหุ้มกล่องนาฬิกาแบบเปิดด้านใดด้านหนึ่ง ให้ปลายถุงสวมเหลือประมาณ 1 ซม.", "ตรวจสอบการรองกระดาษ A4 และการลงนามของผู้ชำนาญการอาวุโส", "การจัดเรียงทรัพย์ จัดเรียงตามวันเดือนปี, เลขที่ตั๋วรับจำนำ เรียงจากน้อยไปมาก (แถวตอนลึก) และไม่ซ้อนกัน 2 ชั้น", "ป้ายชี้บ่ง เดือน/พ.ศ. (เริ่มต้น) - เดือน/พ.ศ. (สิ้นสุด) ต้องเป็นปัจจุบัน"], "cat": 3}, {"no": 19, "title": "ป้ายชี้บ่งห้องเบ็ดเตล็ดและใบเบ็ดเตล็ด", "criteria": ["ป้ายชี้บ่งหน้าห้องเบ็ดเตล็ด ตาม OPS-TS-010 สถานที่จัดเก็บทรัพย์รับจำนำ", "ตรวจการติดป้ายชี้บ่งประเภททรัพย์ที่ชั้นเบ็ดเตล็ด (จัดวางทรัพย์ถูกประเภทตามป้ายชี้บ่ง)", "ตรวจวัดขนาดใบเบ็ดเตล็ด ขนาด 7x13 ซม.", "การเรียงทรัพย์ตามแถวตอนลึก (เรียงจากซ้ายไปขวา บนลงล่าง ใน 1 ชั้นเบ็ดเตล็ด เมื่อเต็มชั้นแล้วให้ขึ้นชั้นใหม่)"], "cat": 3}, {"no": 20, "title": "ตรวจสอบทรัพย์ห้องเบ็ดเตล็ดสินค้าไอที", "criteria": ["ตรวจสอบการแพ็คทรัพย์เบ็ดเตล็ดทุกประเภทให้ถูกต้องตามที่ OPS กำหนด", "การตัดรูระบายอากาศให้ได้ตามมาตรฐาน (1-2 นิ้ว มากกว่า 3 จุดขึ้นไป โดยไม่วางทับ/ติดเทปรูระบายอากาศ)", "ตรวจสอบชั้นเบ็ดเตล็ด ความครบถ้วนของอุปกรณ์ ความมั่นคงของชั้นเบ็ดเตล็ดต้องไม่โอนเอน"], "cat": 3}, {"no": 21, "title": "ตรวจสอบทรัพย์ประเภทกระเป๋าแบรนด์เนม", "criteria": ["ตรวจสอบการดันทรงกระเป๋า ให้ทรงพอดี ไม่แน่นหรือยุบจนเกินไป และอุปกรณ์ดันทรงด้านในต้องสวมผ้าสปันบอนด์", "ตรวจสอบการแยกอะไหล่ อุปกรณ์ต้องถูกต้องและครบถ้วน (โดยเฉพาะสายกระเป๋า)", "ตรวจสอบการสวมผ้าสปันบอนด์ทุกจุด", "การตัดรูระบายอากาศให้ได้ตามมาตรฐาน (1-2 นิ้ว มากกว่า 3 จุดขึ้นไป โดยไม่วางทับ/ติดเทปรูระบายอากาศ)", "ตรวจสอบการจัดวางทรัพย์ถูกต้อง เรียงตามแถวตอนลึก ไม่วางทรัพย์บนกล่อง กรณีวางกล่อง/ถุงแยก ต้องติดป้ายชี้บ่งให้ครบถ้วน"], "cat": 3}, {"no": 22, "title": "ตรวจสอบความเรียบร้อยห้องอเนกประสงค์, การเก็บอุปกรณ์, การเก็บเอกสาร", "criteria": ["ตรวจการจัดวางอุปกรณ์วัสดุต่างๆ ให้เรียบร้อย แยกส่วนงานให้ชัดเจน เอกสารแยก 1 ปี, 5 ปี, 10 ปี", "ตรวจป้ายชี้บ่งห้องอเนกประสงค์ และดูความสะอาดเรียบร้อยการจัดวาง"], "cat": 3}, {"no": 23, "title": "การใช้ตะกร้าและการเปิดลิ้นชักไม้", "criteria": ["สังเกตพฤติกรรมในการใช้ตะกร้าใส่ทรัพย์ เข้า-ออกห้องมั่นคง", "สังเกตพฤติกรรมในการดึงลิ้นชักมารองทุกครั้งที่มีการหยิบทรัพย์ในห้องมั่นคง"], "cat": 3}, {"no": 24, "title": "สังเกตการล็อกกุญแจลิ้นชัก ในกรณีไม่มีผู้ปฏิบัติงานอยู่ในพื้นที่", "criteria": ["สังเกตพฤติกรรมในการปิดล็อกลิ้นชัก และเก็บทรัพย์ลงในลิ้นชัก กรณีไม่มีผู้ปฏิบัติงานอยู่ในพื้นที่"], "cat": 3}];
-const CAT_TITLES = {"1": "หมวดที่ 1: เอกสารและระบบงาน (ข้อ 1-8)", "2": "หมวดที่ 2: ทะเบียน ป้ายชี้บ่ง และการแพ็คทรัพย์ (ข้อ 9-16)", "3": "หมวดที่ 3: การจัดเก็บทรัพย์และพฤติกรรมปฏิบัติงาน (ข้อ 17-24)"};
+const CHECKLIST = [{"no": 1, "title": "เอกสาร ISO (แฟ้ม 03)", "criteria": ["สารบัญเอกสารเป็นปัจจุบัน", "เรียงลำดับเอกสารตามสารบัญถูกต้อง", "เลขที่เอกสารเป็นปัจจุบัน", "การคั่น Index เอกสารมองเห็นได้ง่ายและชัดเจน"], "cat": 1}, {"no": 2, "title": "เอกสาร OB/NC (แฟ้ม 04)", "criteria": ["สารบัญเอกสารเป็นปัจจุบัน", "การจัดเรียงเอกสารตามปี พ.ศ. ที่ได้รับการตรวจ", "การคั่น Index เอกสารมองเห็นได้ง่ายและชัดเจน"], "cat": 1}, {"no": 3, "title": "เช็คเครื่องชั่ง, เลขที่รายงานตรวจสอบเครื่องชั่ง (รายไตรมาส)", "criteria": ["ตรวจสอบอุปกรณ์เครื่องชั่ง 5 รายการ", "ตรวจสอบความถูกต้องการบันทึกไฟล์ Excel", "ตรวจสอบเลขที่และอุปกรณ์ในใบตรวจสอบเครื่องชั่ง", "ตรวจสอบเอกสารเครื่องชั่งจากผู้จัดการเขตตามไตรมาส"], "cat": 1}, {"no": 4, "title": "เลขคุมเอกสารรายงานรับซื้อ / การลงนามลายเซ็น", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WI-TTS-TS-022-001 Rev.00", "ตรวจสอบเลขรับซื้อถูกต้อง (ไม่มี Z)", "การลงนามในเอกสารครบถ้วน ลายเซ็นและการลงเวลาในการจัดเก็บถูกต้อง", "การส่งมอบทองคำแท่ง 202 ให้ร้านทอง การลงนามและเวลาส่งมอบครบถ้วน"], "cat": 1}, {"no": 5, "title": "เลขคุมเอกสาร Carlog / ความถูกต้องการลงข้อมูล", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WI-TS-01-004 Rev.01", "ตรวจสอบการลงรายละเอียดข้อมูล", "การลงนามในเอกสารครบถ้วน"], "cat": 1}, {"no": 6, "title": "เลขคุมเอกสารเช็คลิสต์ / ความถูกต้องการตรวจอุปกรณ์", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WI-TS-01-001 Rev.04", "ตรวจสอบการลงรายละเอียดข้อมูล", "การลงนามในเอกสารครบถ้วน"], "cat": 1}, {"no": 7, "title": "เลขคุมเอกสารรายงานวัสดุสิ้นเปลืองประจำเดือน / ความถูกต้องการลงข้อมูล", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WI-TS-01-002 Rev.04", "ตรวจสอบยอดรับเข้า/จ่ายออก/จำนวนคงเหลือ/จำนวนที่เบิกใช้วัสดุสิ้นเปลือง มีความสอดคล้องกัน และการยกยอดไปเดือนถัดไปถูกต้อง", "ตรวจสอบการลงนาม ตำแหน่ง และลายเซ็นให้ครบถ้วนก่อนการจัดเก็บ"], "cat": 1}, {"no": 8, "title": "ตรวจสอบการบันทึก KPI", "criteria": ["ตรวจสอบการบันทึกคะแนน การหักคะแนน KPI สิ้นวัน/สิ้นเดือนให้ถูกต้อง", "ตรวจสอบเอกสารให้ถูกต้องตามเกณฑ์การหักคะแนน และต้องสอดคล้องกับ Carlog"], "cat": 1}, {"no": 9, "title": "Organization Chart ฝ่ายรักษาทรัพย์", "criteria": ["โครงสร้างองค์กรเป็นปัจจุบัน ตรงกับกำลังพลจริงของสาขา", "ระบุตำแหน่งและสายการบังคับบัญชาชัดเจน", "มีการลงนามผู้จัดทำ/อนุมัติครบถ้วน"], "cat": 2}, {"no": 10, "title": "Job Description ฝ่ายรักษาทรัพย์ (3 ตำแหน่ง)", "criteria": ["มี Job Description ครบทั้ง 3 ตำแหน่ง", "รายละเอียดหน้าที่ความรับผิดชอบเป็นปัจจุบัน", "พนักงานรับทราบและลงนามใน JD ของตนเอง"], "cat": 2}, {"no": 11, "title": "ตารางการทำงาน / การแบ่งหน้าที่ฝ่ายรักษาทรัพย์", "criteria": ["ตารางการทำงาน/กะ/เวร เป็นปัจจุบัน", "การแบ่งหน้าที่ความรับผิดชอบชัดเจน ครอบคลุมทุกภารกิจ", "สอดคล้องกับจำนวนพนักงานจริงของสาขา"], "cat": 2}, {"no": 12, "title": "ตัวชี้วัด KPI ฝ่ายรักษาทรัพย์ และ KPI รายบุคคล", "criteria": ["มีเอกสาร KPI ภาพรวมฝ่าย และ KPI รายบุคคลครบทุกคน", "เกณฑ์การให้คะแนน/หักคะแนน ชัดเจนและเป็นปัจจุบัน", "การบันทึกคะแนนสอดคล้องกับผลงานจริงและ Carlog"], "cat": 2}, {"no": 13, "title": "แบบประเมินความพึงพอใจของผู้มาใช้บริการ (FM-WI-TS-13-001 Rev.01)", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WI-TS-13-001 Rev.01", "มีการบันทึกผลประเมินสม่ำเสมอ (ทรัพย์อยู่ในสภาพปกติ / ไม่ชำรุดเสียหาย / อยู่ในซองพลาสติกซีลแยกช่อง)", "กรณีผลอยู่ในเกณฑ์ \"ควรปรับปรุง\" มีการบันทึกข้อเสนอแนะและติดตามการแก้ไข", "การลงวันที่และรายละเอียดครบถ้วน"], "cat": 3}, {"no": 14, "title": "ตัวอย่างลายเซ็นผู้ที่เกี่ยวข้องกับการเก็บรักษาทรัพย์ (FM-WI-TS-01-003 Rev.03)", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WI-TS-01-003 Rev.03", "มีตัวอย่างลายเซ็นครบทั้งผู้ประเมินราคา/ผู้ตรวจทรัพย์ และพนักงานรักษาทรัพย์", "ข้อมูล ชื่อ-นามสกุล ตำแหน่ง และวันที่ ครบถ้วนและเป็นปัจจุบัน", "มีการปรับปรุงเมื่อมีการเปลี่ยน/เพิ่มพนักงาน"], "cat": 3}, {"no": 15, "title": "เอกสารการตรวจคุณภาพทรัพย์ (การตรวจจากผู้จัดการเขต) FM-WP-MB-01-001 Rev.02", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WP-MB-01-001 Rev.02", "มีเอกสารการตรวจครบตามรอบที่กำหนด", "การลงนามผู้จัดการเขตและผู้เกี่ยวข้องครบถ้วน", "กรณีพบข้อบกพร่องมีการบันทึกและติดตามการแก้ไข"], "cat": 4}, {"no": 16, "title": "เอกสารการตรวจค่ามาตรฐานของเครื่องชั่ง (การตรวจจากผู้จัดการเขต) FM-WP-MB-01-002", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WP-MB-01-002", "มีผลการตรวจค่ามาตรฐานเครื่องชั่งตามรอบที่กำหนด", "ค่าความคลาดเคลื่อนอยู่ในเกณฑ์ที่กำหนด (ไม่เกิน 0.03)", "การลงนามครบถ้วน"], "cat": 4}, {"no": 17, "title": "คู่มือ/ใบเซอร์เครื่องชั่ง และเอกสารที่ติดกับเครื่องชั่ง", "criteria": ["มีคู่มือการใช้งานเครื่องชั่ง และใบเซอร์ (ใบรับรอง) ที่ยังไม่หมดอายุ", "เอกสารติดเครื่องชั่งครบ: ตราครุฑ, เอกสารชั่งตวงวัด (ใบ ชว.), แผ่นเหล็กแสดงข้อมูลเครื่องชั่ง", "ข้อมูลบนเอกสารตรงกับเครื่องชั่งจริง"], "cat": 4}, {"no": 18, "title": "ความเสี่ยงและโอกาส (RISK) FM-WP-MS-04-001", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WP-MS-04-001", "มีการประเมินความเสี่ยงและโอกาสเป็นปัจจุบัน", "ระบุมาตรการควบคุม/จัดการความเสี่ยงชัดเจน", "มีการลงนามทบทวนครบถ้วน"], "cat": 5}, {"no": 19, "title": "Action Plan (แผนปฏิบัติการ)", "criteria": ["มีแผนปฏิบัติการสอดคล้องกับความเสี่ยง/โอกาส และวัตถุประสงค์", "ระบุผู้รับผิดชอบและกรอบเวลาชัดเจน", "มีการติดตามความคืบหน้าและปิดงานตามแผน"], "cat": 5}, {"no": 20, "title": "ใบบันทึกงานบำรุงรักษาเครื่องปรับอากาศ FM-WP-MN-01-006 Rev.02", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WP-MN-01-006 Rev.02", "มีการบันทึกการบำรุงรักษาตามรอบที่กำหนด", "การลงนามผู้ปฏิบัติงานครบถ้วน"], "cat": 6}, {"no": 21, "title": "ใบบันทึกงานบำรุงรักษาระบบควบคุมการเข้า-ออก (Access Control) FM-WP-MN-01-007 Rev.03", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WP-MN-01-007 Rev.03", "มีการบันทึกการบำรุงรักษาตามรอบ และระบบใช้งานได้ปกติ", "การลงนามครบถ้วน"], "cat": 6}, {"no": 22, "title": "ใบบันทึกงานบำรุงรักษาประตูห้องมั่นคงและตู้นิรภัย FM-WP-MN-01-008 Rev.02", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WP-MN-01-008 Rev.02", "มีการบันทึกการบำรุงรักษาตามรอบที่กำหนด", "การลงนามครบถ้วน"], "cat": 6}, {"no": 23, "title": "ใบบันทึกงานบำรุงรักษาระบบไฟฉุกเฉิน FM-WP-MN-01-009 Rev.02", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WP-MN-01-009 Rev.02", "มีการบันทึกการบำรุงรักษาตามรอบ และไฟฉุกเฉินพร้อมใช้งาน", "การลงนามครบถ้วน"], "cat": 6}, {"no": 24, "title": "ใบบันทึกงานบำรุงรักษาอุปกรณ์ระบบปั๊มและถังสำรองน้ำ FM-WP-MN-01-010", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WP-MN-01-010", "มีการบันทึกการบำรุงรักษาตามรอบที่กำหนด", "การลงนามครบถ้วน"], "cat": 6}, {"no": 25, "title": "ใบบันทึกงานบำรุงรักษาระบบไฟฟ้า FM-WP-MN-01-011", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WP-MN-01-011", "มีการบันทึกการบำรุงรักษาตามรอบที่กำหนด", "การลงนามครบถ้วน"], "cat": 6}, {"no": 26, "title": "แบบบันทึกการตรวจเช็คระบบกล้องวงจรปิด (CCTV) FM-WP-MN-01-012", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WP-MN-01-012", "มีการบันทึกการตรวจเช็คตามรอบ กล้องใช้งานได้ทุกช่อง/ดูย้อนหลังได้", "การลงนามครบถ้วน"], "cat": 6}, {"no": 27, "title": "ใบบันทึกงานบำรุงรักษาถังดับเพลิง FM-WP-MN-01-013", "criteria": ["ตรวจสอบเลขคุมเอกสาร FM-WP-MN-01-013", "มีการบันทึกการบำรุงรักษาตามรอบ ถังดับเพลิงไม่หมดอายุ พร้อมใช้งาน", "การลงนามครบถ้วน"], "cat": 6}, {"no": 28, "title": "ประตูห้องมั่นคง / ประตูลูกกรง / ตู้นิรภัย", "criteria": ["ประตูห้องมั่นคง หมุนรหัส/ไขกุญแจได้ไม่ฝืด เปิด-ปิดได้ตามปกติ", "ประตูลูกกรงเปิด-ปิดได้ กุญแจไม่ฝืด ไม่หักงอ", "ตู้นิรภัย หมุนรหัส/ไขกุญแจได้ไม่ฝืด เปิด-ปิดได้ปกติ"], "cat": 7}, {"no": 29, "title": "ตู้ไม้ / ตู้เหล็กเก็บนาฬิกา / กล่องพลาสติกบรรจุทรัพย์", "criteria": ["ตู้ไม้และลิ้นชักแข็งแรง ปิดสนิท ดึงเข้า-ออกได้ไม่ฝืด ไม่แตกหัก", "ตู้เหล็กเก็บนาฬิกาเปิด-ปิดได้ปกติ กุญแจไม่ฝืด", "กล่องพลาสติกไม่มีรอยร้าว/แตก/ทะลุ ฝากล่องปิดสนิท"], "cat": 7}, {"no": 30, "title": "เครื่องชั่ง / เครื่องซีล", "criteria": ["เครื่องชั่งแสดงผลชัดเจน ระดับน้ำตรงกลาง ค่าคลาดเคลื่อนไม่เกิน 0.03", "เครื่องซีล ลวดไม่ขาด แถบผ้าไม่ดำ ปรับระดับความร้อนได้ ทดสอบซีลก่อนใช้งานจริง"], "cat": 7}, {"no": 31, "title": "กล้อง CCTV / ไฟฉายสำรอง", "criteria": ["CCTV ใช้ได้ทุกช่อง จอไม่ดับ ตรวจสอบย้อนหลังได้", "ไฟฉายสำรองทุกกระบอกใช้งานได้ ถ่านไม่หมด หลอดไม่ขาด"], "cat": 7}, {"no": 32, "title": "รถเข็น / ลิฟท์ขนย้าย / ประตูห้องเบ็ดเตล็ด", "criteria": ["รถเข็น ล้อใช้งานได้ปกติ บรรทุกสิ่งของได้", "ลิฟท์ขนย้ายใช้งานได้ปกติ ไฟลิฟท์และปุ่มขึ้น-ลงทำงาน", "ประตูห้องเบ็ดเตล็ดเปิด-ปิดได้ กุญแจไม่ฝืด"], "cat": 7}, {"no": 33, "title": "พัดลม / ชั้นเบ็ดเตล็ด", "criteria": ["พัดลมทุกเครื่องใช้งานได้ ปุ่มกดไม่แตกหัก", "ชั้นเบ็ดเตล็ดรับน้ำหนักได้ปกติ ไม่โค้งงอ/โอนเอน"], "cat": 7}];
+const CAT_TITLES = {"1": "หมวดที่ 1: เอกสารและระบบงาน", "2": "หมวดที่ 2: โครงสร้างองค์กรและบุคลากร", "3": "หมวดที่ 3: เอกสารประเมินและบันทึกที่เกี่ยวข้อง", "4": "หมวดที่ 4: เครื่องชั่งและการตรวจจากผู้จัดการเขต", "5": "หมวดที่ 5: การบริหารความเสี่ยง", "6": "หมวดที่ 6: งานบำรุงรักษาระบบและอุปกรณ์", "7": "หมวดที่ 7: การตรวจสภาพอุปกรณ์และสถานที่จริง"};
 // เก็บ snapshot ของหมวด/หัวข้อเริ่มต้น (ก่อนถูกแก้ไขใดๆ) ไว้เทียบตอนสร้างโค้ดแชร์ค่า
 // เพื่อไม่ต้องยัดเนื้อหาทั้ง 24 ข้อ (ซึ่งยาวมาก) ลงในโค้ดทุกครั้งถ้ายังไม่มีใครแก้ไขมัน
 const DEFAULT_ITEMS_JSON = JSON.stringify(CHECKLIST.map(it=>({no:it.no, cat:it.cat, title:it.title, criteria:it.criteria})));
 const DEFAULT_CAT_TITLES_JSON = JSON.stringify(CAT_TITLES);
+
+// เวอร์ชันของ "เนื้อหาเริ่มต้น" (หมวด/หัวข้อ/เกณฑ์) — เพิ่มเลขนี้เมื่อมีการเปลี่ยนเนื้อหาชุดใหม่ในโค้ด
+// ถ้าค่าที่ซิงก์/แคชไว้เก่ากว่านี้ ระบบจะไม่เอาเนื้อหาเก่ามาทับ แต่ใช้เนื้อหาใหม่ในโค้ดแทน
+// (ยังคงนำ pin/โลโก้/ข้อความหัว-ท้าย จากค่าที่ซิงก์มาใช้ตามเดิม)
+const CONTENT_VERSION = 2;
 
 // ----- นำเข้าการตั้งค่าจากลิงก์ (#import=...) ที่แชร์มาจากเครื่องอื่น -----
 // อ่าน token ตั้งแต่ต้นไฟล์ก่อนวาดหน้าจอ แล้วเก็บพักไว้ก่อน
@@ -640,6 +676,7 @@ function syncState(){
 syncState();
 let editMode = false;
 let configDirty = false;
+let activeCat = null; // หมวดที่กำลังแสดงอยู่ (โหมดชีทงาน — แสดงทีละหมวด)
 
 const el = sel => document.querySelector(sel);
 const checklistEl = el('#checklist');
@@ -664,7 +701,10 @@ function renderSiteText(){
 // หมายเลขที่แสดงจริงในหน้าจอ/รายงาน คำนวณจากลำดับที่ปรากฏจริง (ไม่ใช่ item.no ซึ่งเป็นแค่รหัสภายในที่คงที่
 // ไว้ใช้อ้างอิงข้อมูล/สถานะ — ทำแบบนี้เพื่อให้เพิ่ม/ลบข้อได้โดยเลขลำดับยังคงเรียงถูกต้องเสมอ)
 function displayNoOf(itemNo){
-  return CHECKLIST.findIndex(c => c.no === itemNo) + 1;
+  // เลขข้อที่แสดง = ลำดับภายใน "หมวดของตัวเอง" (เริ่ม 1 ใหม่ทุกหมวด ไม่นับต่อจากหมวดก่อน)
+  const it = CHECKLIST.find(c => c.no === itemNo);
+  if(!it) return CHECKLIST.findIndex(c => c.no === itemNo) + 1;
+  return CHECKLIST.filter(c => c.cat === it.cat).findIndex(c => c.no === itemNo) + 1;
 }
 function nextItemNo(){
   return CHECKLIST.length ? Math.max(...CHECKLIST.map(i => i.no)) + 1 : 1;
@@ -680,22 +720,42 @@ function catIds(){
   return [...new Set([...fromItems, ...fromTitles])].sort((a,b) => a - b);
 }
 
+function ensureActiveCat(){
+  const cats = catIds();
+  if(!cats.length){ activeCat = null; return; }
+  if(activeCat === null || cats.indexOf(activeCat) === -1) activeCat = cats[0];
+}
+
 function renderCatNav(){
   const nav = el('#catNav');
   const cats = catIds();
+  ensureActiveCat();
   nav.innerHTML = cats.map((cat, i) => {
-    const nos = CHECKLIST.filter(it => it.cat === cat).map(it => displayNoOf(it.no));
-    const range = nos.length ? (nos.length > 1 ? `${nos[0]}-${nos[nos.length-1]}` : `${nos[0]}`) : 'ว่าง';
-    return `<button data-target="cat-${cat}" class="${i===0?'active':''}">หมวด ${i+1} (${range})</button>`;
+    const count = CHECKLIST.filter(it => it.cat === cat).length;
+    return `<button data-cat="${cat}" class="${cat===activeCat?'active':''}">หมวด ${i+1} (${count} ข้อ)</button>`;
   }).join('');
   nav.querySelectorAll('button').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      nav.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
-      btn.classList.add('active');
-      const target = el('#'+btn.dataset.target);
-      if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
-    });
+    btn.addEventListener('click', ()=> setActiveCat(Number(btn.dataset.cat)) );
   });
+}
+
+// แสดงเฉพาะหมวดที่เลือก (โหมดชีทงาน) — ซ่อนหมวดอื่นไว้
+function applyCatFilter(){
+  ensureActiveCat();
+  document.querySelectorAll('#checklist .cat-section').forEach(sec=>{
+    sec.hidden = (Number(sec.dataset.cat) !== activeCat);
+  });
+  el('#catNav').querySelectorAll('button').forEach(b=>{
+    b.classList.toggle('active', Number(b.dataset.cat) === activeCat);
+  });
+}
+
+function setActiveCat(cat){
+  activeCat = cat;
+  applyCatFilter();
+  // เลื่อนขึ้นไปเริ่มดูจากข้อแรกของหมวดที่เลือก
+  const nav = el('#catNav');
+  if(nav) nav.scrollIntoView({behavior:'smooth', block:'start'});
 }
 
 function renderChecklist(){
@@ -703,6 +763,7 @@ function renderChecklist(){
   let lastCat = null;
   const cats = catIds();
   cats.forEach(cat => {
+    html += `<section class="cat-section" data-cat="${cat}">`;
     html += `
       <div class="cat-divider" id="cat-${cat}" data-cat="${cat}">
         <span class="cat-text">${escapeHtml(CAT_TITLES[cat] || 'หมวดใหม่')}</span>
@@ -751,12 +812,14 @@ function renderChecklist(){
     if(editMode){
       html += `<button type="button" class="add-item-btn" data-addcat="${cat}">+ เพิ่มหัวข้อใหม่ในหมวดนี้</button>`;
     }
+    html += `</section>`;
   });
   if(editMode){
     html += `<button type="button" class="add-cat-btn" id="addCatBtn">+ เพิ่มหมวดใหม่</button>`;
   }
   checklistEl.innerHTML = html;
   renderCatNav();
+  applyCatFilter();
   restoreAnswersIntoDom();
 }
 
@@ -889,6 +952,7 @@ checklistEl.addEventListener('click', e=>{
   if(addCatBtn){
     const cat = nextCatId();
     CAT_TITLES[cat] = 'หมวดใหม่';
+    activeCat = cat; // สลับไปหมวดใหม่ที่เพิ่งสร้าง เพื่อให้เห็นทันที
     configDirty = true; markConfigDirty();
     renderChecklist();
     const row = el('#cat-edit-row-'+cat);
@@ -989,6 +1053,7 @@ function saveDraft(){
     }));
   }catch(e){}
 }
+let draftToastShown = false;
 function loadDraft(){
   try{
     const raw = localStorage.getItem(DRAFT_KEY);
@@ -1003,6 +1068,9 @@ function loadDraft(){
       state[no] = d.state[no];
     });
     restoreAnswersIntoDom();
+    // แจ้งผู้ใช้ว่ามีงานค้างถูกโหลดกลับมาให้ (ครั้งเดียว)
+    const hasWork = (d.branch||'').trim() || Object.keys(d.state||{}).some(k=>k!=='photo' && d.state[k] && d.state[k].result);
+    if(hasWork && !draftToastShown){ draftToastShown = true; showToast('โหลดงานที่ค้างไว้กลับมาแล้ว ✓ ทำต่อได้เลย'); }
   }catch(e){}
 }
 
@@ -1107,34 +1175,49 @@ async function generatePdfBlob(payload){
 
   const canvas = await html2canvas(node, {scale:2, useCORS:true, backgroundColor:'#ffffff'});
   node.style.left = '-9999px';
-  const imgData = canvas.toDataURL('image/jpeg', 0.92);
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({unit:'pt', format:'a4'});
   const pageW = pdf.internal.pageSize.getWidth();
   const pageH = pdf.internal.pageSize.getHeight();
-  const imgW = pageW;
-  const imgH = canvas.height * imgW / canvas.width;
 
-  const ratio = imgH / nodeHeightCss; // pt ต่อ css-px ของ #reportView
-  const pageHCss = pageH / ratio;
+  // เว้นขอบกระดาษ บน/ล่าง เพื่อไม่ให้เนื้อหาชนขอบ และกันข้อความตกหล่นตรงรอยตัดหน้า
+  const marginTop = 16, marginBottom = 24;
+  const usableHpt = pageH - marginTop - marginBottom;
 
-  // คำนวณจุดเริ่มต้นของแต่ละหน้า (หน่วย css px) โดยเลื่อนจุดตัดให้ไม่ผ่ากลางบล็อกใดบล็อกหนึ่ง
-  const breakpoints = [0];
+  const canvasPerCss = canvas.height / nodeHeightCss; // canvas-px ต่อ css-px
+  const ratio = pageW / canvas.width * canvasPerCss;  // pt ต่อ css-px เมื่อวางภาพเต็มความกว้างหน้า
+  const usableHCss = usableHpt / ratio;               // ความสูงใช้งานได้ต่อหน้า (หน่วย css px)
+
+  // แบ่งหน้าโดยไม่ให้การ์ด/บล็อกใดถูกตัดกลาง — เก็บเป็นช่วง [start,end] ของแต่ละหน้า
+  const pages = [];
   let cursor = 0;
-  while (cursor < nodeHeightCss - 1) {
-    let idealEnd = cursor + pageHCss;
-    if (idealEnd >= nodeHeightCss) break;
-    const splitting = blocks.find(b => b.top < idealEnd && idealEnd < b.bottom && b.top > cursor);
-    if (splitting) idealEnd = splitting.top;
-    if (idealEnd <= cursor) idealEnd = cursor + pageHCss; // กันลูปค้างถ้าบล็อกเดียวยาวกว่าหนึ่งหน้า
-    breakpoints.push(idealEnd);
-    cursor = idealEnd;
+  let guard = 0;
+  while (cursor < nodeHeightCss - 1 && guard++ < 200) {
+    let end = cursor + usableHCss;
+    if (end >= nodeHeightCss) { pages.push([cursor, nodeHeightCss]); break; }
+    const splitting = blocks.find(b => b.top < end && end < b.bottom && b.top > cursor);
+    if (splitting) end = splitting.top;
+    if (end <= cursor) end = cursor + usableHCss; // กันลูปค้างถ้าบล็อกเดียวสูงกว่าหนึ่งหน้า
+    pages.push([cursor, end]);
+    cursor = end;
   }
+  if (!pages.length) pages.push([0, nodeHeightCss]);
 
-  breakpoints.forEach((bpCss, i) => {
+  // เรนเดอร์แต่ละหน้าเป็นภาพเฉพาะส่วน (crop) แล้ววางโดยเว้นขอบบน — ที่เหลือของหน้าเป็นพื้นที่ว่าง (ขอบล่าง)
+  pages.forEach(([sCss, eCss], i) => {
     if (i > 0) pdf.addPage();
-    const position = -(bpCss * ratio);
-    pdf.addImage(imgData, 'JPEG', 0, position, imgW, imgH);
+    const sy = Math.round(sCss * canvasPerCss);
+    let sh = Math.round((eCss - sCss) * canvasPerCss);
+    if (sy + sh > canvas.height) sh = canvas.height - sy;
+    if (sh <= 0) return;
+    const tmp = document.createElement('canvas');
+    tmp.width = canvas.width; tmp.height = sh;
+    const tctx = tmp.getContext('2d');
+    tctx.fillStyle = '#ffffff'; tctx.fillRect(0, 0, tmp.width, tmp.height);
+    tctx.drawImage(canvas, 0, sy, canvas.width, sh, 0, 0, canvas.width, sh);
+    const sliceData = tmp.toDataURL('image/jpeg', 0.92);
+    const drawH = sh * (pageW / canvas.width); // ความสูงภาพสไลซ์ (pt)
+    pdf.addImage(sliceData, 'JPEG', 0, marginTop, pageW, drawH);
   });
 
   return pdf.output('blob');
@@ -1160,18 +1243,62 @@ async function shareOrDownloadPdf(blob, filename){
   }catch(e){ return 'failed'; }
 }
 
-// ----- submit -----
-el('#submitBtn').addEventListener('click', async ()=>{
+// ----- submit: เลือกขอบเขตหมวดก่อนออกรายงาน -----
+function openReportScopeModal(){
+  const cats = catIds();
+  const list = el('#scopeCatList');
+  list.innerHTML = cats.map((cat,i)=>{
+    const count = CHECKLIST.filter(it=>it.cat===cat).length;
+    const answered = CHECKLIST.filter(it=>it.cat===cat && state[it.no].result).length;
+    const done = (count>0 && answered===count) ? ' ✓ ครบแล้ว' : ` (ตรวจแล้ว ${answered}/${count})`;
+    return `<label class="scope-row"><input type="checkbox" class="scope-cat" value="${cat}" checked> <span>หมวด ${i+1}: ${escapeHtml(CAT_TITLES[cat]||'')} — ${count} ข้อ<small>${done}</small></span></label>`;
+  }).join('');
+  el('#scopeAll').checked = true;
+  el('#reportScopeModal').classList.add('show');
+}
+function selectedScopeCats(){
+  return Array.from(document.querySelectorAll('#scopeCatList .scope-cat:checked')).map(c=>Number(c.value));
+}
+
+el('#submitBtn').addEventListener('click', ()=>{
   if(!el('#branch').value.trim()){ showToast('กรุณากรอกสาขาที่ตรวจสอบ'); el('#branch').focus(); return; }
   if(!el('#inspector').value.trim()){ showToast('กรุณากรอกชื่อผู้ตรวจสอบ'); el('#inspector').focus(); return; }
   if(!el('#inspectDate').value){ showToast('กรุณาเลือกวันที่ตรวจสอบ'); el('#inspectDate').focus(); return; }
+  openReportScopeModal();
+});
 
-  const missing = CHECKLIST.filter(it => !state[it.no].result);
+// ติ๊ก "ทั้งหมด" / ติ๊กรายหมวด ให้สอดคล้องกัน
+el('#reportScopeModal').addEventListener('change', e=>{
+  if(e.target.id === 'scopeAll'){
+    document.querySelectorAll('#scopeCatList .scope-cat').forEach(c=>{ c.checked = e.target.checked; });
+  } else if(e.target.classList.contains('scope-cat')){
+    const all = Array.from(document.querySelectorAll('#scopeCatList .scope-cat'));
+    el('#scopeAll').checked = all.every(c=>c.checked);
+  }
+});
+el('#scopeCancelBtn').addEventListener('click', ()=> el('#reportScopeModal').classList.remove('show'));
+el('#scopeConfirmBtn').addEventListener('click', async ()=>{
+  const cats = selectedScopeCats();
+  if(!cats.length){ showToast('เลือกอย่างน้อย 1 หมวด'); return; }
+  el('#reportScopeModal').classList.remove('show');
+  await doSubmit(cats);
+});
+
+async function doSubmit(cats){
+  const allCats = catIds();
+  const fullScope = allCats.every(c=>cats.includes(c));
+  const scopeItems = CHECKLIST.filter(it => cats.includes(it.cat));
+
+  // ตรวจว่าเฉพาะข้อในหมวดที่เลือกครบหรือยัง
+  const missing = scopeItems.filter(it => !state[it.no].result);
   if(missing.length){
-    showToast(`เหลืออีก ${missing.length} ข้อที่ยังไม่ได้ติ๊กผล`);
-    const firstCard = el('#item-'+missing[0].no);
-    firstCard.scrollIntoView({behavior:'smooth', block:'center'});
-    firstCard.classList.add('shake');
+    // สลับไปหมวดของข้อแรกที่ยังไม่ได้ติ๊ก แล้วชี้ให้เห็น
+    setActiveCat(missing[0].cat);
+    showToast(`เหลืออีก ${missing.length} ข้อในหมวดที่เลือกที่ยังไม่ได้ติ๊กผล`);
+    setTimeout(()=>{
+      const firstCard = el('#item-'+missing[0].no);
+      if(firstCard){ firstCard.scrollIntoView({behavior:'smooth', block:'center'}); firstCard.classList.add('shake'); }
+    }, 250);
     return;
   }
 
@@ -1181,15 +1308,16 @@ el('#submitBtn').addEventListener('click', async ()=>{
     inspectDate: el('#inspectDate').value,
     photo: state.photo || null,
     submittedAt: new Date().toISOString(),
-    items: CHECKLIST.map(it => ({
+    scope: fullScope ? 'ทั้งหมด' : cats.map(c=>CAT_TITLES[c]||('หมวด '+c)).join(', '),
+    items: scopeItems.map(it => ({
       no: displayNoOf(it.no), title: it.title,
       cat: it.cat, criteria: it.criteria || [],
       result: state[it.no].result === 'pass' ? 'ผ่านการตรวจสอบ' : 'ไม่ผ่านการตรวจสอบ',
       note: state[it.no].note || ''
     })),
     summary: {
-      pass: CHECKLIST.filter(it=>state[it.no].result==='pass').length,
-      fail: CHECKLIST.filter(it=>state[it.no].result==='fail').length
+      pass: scopeItems.filter(it=>state[it.no].result==='pass').length,
+      fail: scopeItems.filter(it=>state[it.no].result==='fail').length
     }
   };
 
@@ -1197,14 +1325,13 @@ el('#submitBtn').addEventListener('click', async ()=>{
   btn.disabled = true; btn.classList.add('loading');
   el('#submitLabel').textContent = 'กำลังบันทึก...';
 
-  // 1) บันทึกผลลง Google ชีตแบบเรียลไทม์ (ทำแบบ best-effort ไม่บล็อกการสร้าง PDF)
+  // 1) บันทึกผลลง Google ชีตแบบเรียลไทม์ (best-effort ไม่บล็อกการสร้าง PDF)
   const configured = APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf('PASTE_YOUR') === -1;
   let ok = false;
   if(configured){
     try{
       const resp = await fetch(APPS_SCRIPT_URL, {
-        method:'POST',
-        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
         body: JSON.stringify({ type:'submission', ...payload })
       });
       ok = resp.ok;
@@ -1212,11 +1339,12 @@ el('#submitBtn').addEventListener('click', async ()=>{
   }
   if(!ok) queueOffline(payload);
 
-  // 2) สร้าง PDF แล้วเปิดหน้าต่างแชร์ (LINE / อีเมล / บันทึกเครื่อง)
+  // 2) สร้าง PDF ตามหมวดที่เลือก แล้วเปิดหน้าต่างแชร์
   el('#submitLabel').textContent = 'กำลังสร้าง PDF...';
   try{
     const blob = await generatePdfBlob(payload);
-    const filename = `ISO-เช็คลิสต์-${payload.branch || 'สาขา'}-${payload.inspectDate}.pdf`.replace(/[\/:*?"<>|]/g,'-');
+    const scopeTag = fullScope ? '' : '-เฉพาะบางหมวด';
+    const filename = `ISO-เช็คลิสต์-${payload.branch || 'สาขา'}-${payload.inspectDate}${scopeTag}.pdf`.replace(/[\/:*?"<>|]/g,'-');
     await shareOrDownloadPdf(blob, filename);
   }catch(e){
     showToast('สร้าง PDF ไม่สำเร็จ แต่บันทึกผลตรวจไว้แล้ว');
@@ -1225,9 +1353,14 @@ el('#submitBtn').addEventListener('click', async ()=>{
   btn.disabled = false; btn.classList.remove('loading');
   el('#submitLabel').textContent = 'บันทึกผลตรวจสอบ';
 
-  localStorage.removeItem(DRAFT_KEY);
-  el('#successModal').classList.add('show');
-});
+  // ล้างงานที่ค้างเฉพาะเมื่อออกรายงานครบทุกหมวด — ถ้าออกแค่บางหมวด เก็บงานไว้ทำหมวดที่เหลือต่อ
+  if(fullScope){
+    localStorage.removeItem(DRAFT_KEY);
+    el('#successModal').classList.add('show');
+  } else {
+    showToast('บันทึก + ออกรายงานเฉพาะหมวดที่เลือกแล้ว (งานที่กรอกไว้ยังอยู่ ทำหมวดอื่นต่อได้)');
+  }
+}
 
 function queueOffline(payload){
   try{
@@ -1277,6 +1410,25 @@ function wireAfterRender(){
     el('#inspectDate').value = iso;
   }
 }
+
+// ----- ปุ่มบันทึกงานที่ค้าง / ล้างเริ่มใหม่ -----
+el('#saveDraftBtn').addEventListener('click', ()=>{
+  saveDraft();
+  showToast('บันทึกงานที่กำลังทำไว้แล้ว ✓ ปิดแอปแล้วกลับมาทำต่อได้');
+});
+el('#clearDraftBtn').addEventListener('click', ()=>{
+  if(!confirm('ล้างข้อมูลที่กรอกทั้งหมดและเริ่มใหม่?\n(ผล/หมายเหตุ/รูป/ข้อมูลสาขา ที่ยังไม่ได้ส่ง จะถูกลบ)')) return;
+  localStorage.removeItem(DRAFT_KEY);
+  CHECKLIST.forEach(it=>{ state[it.no] = {result:null, note:''}; });
+  state.photo = null;
+  el('#branch').value=''; el('#inspector').value=''; el('#inspectDate').value='';
+  renderPhotoPreview();
+  renderChecklist();
+  wireAfterRender();
+  updateProgress();
+  showToast('ล้างข้อมูลแล้ว เริ่มตรวจใหม่ได้เลย');
+  window.scrollTo({top:0, behavior:'smooth'});
+});
 
 // ----- โหมดแก้ไขเนื้อหา (ล็อกด้วยรหัสผ่าน) -----
 function markConfigDirty(){
@@ -1340,6 +1492,7 @@ async function saveConfig(extra){
   const configPayload = Object.assign({
     type: 'saveConfig',
     pin: EDIT_PIN,
+    contentVersion: CONTENT_VERSION,
     categoryTitles: CAT_TITLES,
     items: CHECKLIST.map(it=>({no:it.no, cat:it.cat, title:it.title, criteria:it.criteria})),
     siteText: SITE_TEXT
@@ -1455,7 +1608,7 @@ function buildSharePayload(){
   const itemsNow = CHECKLIST.map(it=>({no:it.no, cat:it.cat, title:it.title, criteria:it.criteria}));
   const itemsChanged = JSON.stringify(itemsNow) !== DEFAULT_ITEMS_JSON;
   const catsChanged = JSON.stringify(CAT_TITLES) !== DEFAULT_CAT_TITLES_JSON;
-  const payload = { pin: EDIT_PIN, siteText: SITE_TEXT };
+  const payload = { pin: EDIT_PIN, siteText: SITE_TEXT, contentVersion: CONTENT_VERSION };
   if(catsChanged) payload.categoryTitles = CAT_TITLES;
   if(itemsChanged) payload.items = itemsNow;
   return payload;
@@ -1587,14 +1740,19 @@ el('#ssSaveBtn').addEventListener('click', ()=>{
 // ----- โหลดค่าที่เคยแก้ไขไว้ (จากเครื่องนี้ก่อน แล้วค่อยเช็กจากเซิร์ฟเวอร์ทับถ้าใหม่กว่า) -----
 function applyConfig(cfg){
   if(!cfg) return;
-  if(cfg.categoryTitles){
-    Object.keys(CAT_TITLES).forEach(k => delete CAT_TITLES[k]);
-    Object.assign(CAT_TITLES, cfg.categoryTitles);
-  }
-  if(cfg.items && cfg.items.length){
-    CHECKLIST.length = 0;
-    cfg.items.forEach(it => CHECKLIST.push(it));
-    syncState();
+  // ถ้าเนื้อหาที่ซิงก์/แชร์มาเก่ากว่าเนื้อหาชุดใหม่ในโค้ด (contentVersion เก่า/ไม่มี)
+  // ให้ข้ามการเอา หมวด/หัวข้อ เก่ามาทับ — ใช้เนื้อหาใหม่ในโค้ดแทน (แต่ยังรับ pin/siteText มาใช้)
+  const contentOk = (cfg.contentVersion || 0) >= CONTENT_VERSION;
+  if(contentOk){
+    if(cfg.categoryTitles){
+      Object.keys(CAT_TITLES).forEach(k => delete CAT_TITLES[k]);
+      Object.assign(CAT_TITLES, cfg.categoryTitles);
+    }
+    if(cfg.items && cfg.items.length){
+      CHECKLIST.length = 0;
+      cfg.items.forEach(it => CHECKLIST.push(it));
+      syncState();
+    }
   }
   if(cfg.pin) EDIT_PIN = cfg.pin;
   if(cfg.siteText) Object.assign(SITE_TEXT, cfg.siteText);
