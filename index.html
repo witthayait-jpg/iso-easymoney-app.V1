@@ -37,7 +37,8 @@ body{
   -webkit-tap-highlight-color:transparent;
 }
 img{max-width:100%;display:block;}
-button{font-family:inherit;}
+button{font-family:inherit;cursor:pointer;}
+button:disabled{cursor:not-allowed;}
 
 .sticky-top{position:sticky;top:0;z-index:30;}
 
@@ -513,7 +514,7 @@ footer{max-width:640px;margin:18px auto 0;padding:0 16px;text-align:center;color
 // ตั้งค่าปลายทางบันทึกผล: วาง URL ของ Apps Script Web App (deploy แบบ Web App)
 // ที่ได้จากไฟล์ Backend_Code.gs ที่แนบมาให้คู่กัน แทนที่ข้อความด้านล่างนี้
 // ============================================================================
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyuHCFB7kE5bxqMohHrxxlGvLM4BO1x4cVT2EnnA2N7_-9VJsEz5mwjidN2bX1QEDSe/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxKbPXhY6-Vp2m1Kd7QJAd8h3oz_6PliSzOp8bgp3LDt5-M-nPPUdxZC00aNEheqBnb/exec";
 
 // รหัสผ่านโหมดแก้ไขเนื้อหา (ฝั่งเซิร์ฟเวอร์ใน Backend_Code.gs ตรวจซ้ำอีกชั้นก่อนบันทึกจริง
 // รหัสฝั่งนี้เป็นแค่ด่านสะดวก ไม่ใช่ระบบความปลอดภัยที่แท้จริง เพราะเป็นเว็บสาธารณะ
