@@ -295,29 +295,49 @@ main{max-width:640px;margin:0 auto;padding:14px 0 4px;}
 
 footer{max-width:640px;margin:18px auto 0;padding:0 16px;text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7;}
 
-/* ===== รายงาน PDF (สร้างนอกจอ แล้วแคปเป็นภาพ) ===== */
+/* ===== รายงาน PDF (สร้างนอกจอ แล้วแคปเป็นภาพ) — จัดหน้าตาให้เหมือนไฟล์ Word ===== */
 #reportView{
   position:fixed; left:-9999px; top:0; width:794px; background:#fff; color:#2B2320;
-  font-family:'Noto Sans Thai',system-ui,sans-serif; padding:32px;
+  font-family:'Noto Sans Thai',system-ui,sans-serif; padding:30px 30px 26px;
 }
-#reportView .rep-header{display:flex;align-items:center;gap:14px;border-bottom:4px solid #E6352D;padding-bottom:14px;margin-bottom:16px;}
-#reportView .rep-header img{width:52px;height:52px;border-radius:12px;}
-#reportView .rep-header h1{font-size:19px;margin:0;color:#B92A22;}
-#reportView .rep-header p{font-size:12px;margin:3px 0 0;color:#8C7E78;}
-#reportView .rep-meta{display:flex;gap:18px;margin-bottom:16px;align-items:flex-start;}
-#reportView .rep-meta-info{flex:1;font-size:12.5px;line-height:2;}
-#reportView .rep-meta-info b{color:#B92A22;}
-#reportView .rep-photo{width:110px;height:110px;border-radius:10px;overflow:hidden;border:2px solid #F0E4DC;flex-shrink:0;}
-#reportView .rep-photo img{width:100%;height:100%;object-fit:cover;}
-#reportView .rep-summary{display:flex;gap:10px;margin-bottom:18px;}
-#reportView .rep-summary div{flex:1;border-radius:10px;padding:10px;text-align:center;font-weight:800;font-size:14px;}
-#reportView .rep-item{border-bottom:1px solid #F0E4DC;padding:9px 0;font-size:13.5px;display:flex;gap:8px;}
-#reportView .rep-item b{color:#2B2320;font-family:'Noto Sans Thai',sans-serif;font-size:13.5px;font-weight:700;line-height:1.5;}
-#reportView .rep-item .rep-badge{
-  flex-shrink:0;font-weight:800;font-size:10.5px;padding:2px 8px;border-radius:99px;height:fit-content;
-  font-family:'Noto Sans Thai',sans-serif;
-}
-#reportView .rep-note{color:#8C7E78;font-size:11px;margin-top:2px;}
+/* แถบหัวเอกสารสีแดง */
+#reportView .rep-header{display:flex;align-items:center;gap:14px;background:#E6352D;border-radius:10px;padding:13px 18px;margin-bottom:16px;}
+#reportView .rep-header img{width:50px;height:50px;border-radius:10px;background:#fff;flex-shrink:0;object-fit:cover;}
+#reportView .rep-htext{flex:1;min-width:0;}
+#reportView .rep-header h1{font-size:20px;margin:0;color:#fff;line-height:1.3;font-weight:800;}
+#reportView .rep-header p{font-size:12.5px;margin:4px 0 0;color:#fff;opacity:.95;font-weight:500;}
+#reportView .rep-update{color:#fff;font-size:12px;opacity:.95;white-space:nowrap;align-self:flex-start;}
+/* การ์ดข้อมูลการตรวจสอบ */
+#reportView .rep-sectitle{font-size:15px;font-weight:800;color:#B92A22;margin:0 0 8px;}
+#reportView .rep-metawrap{display:flex;gap:12px;margin-bottom:16px;align-items:stretch;}
+#reportView .rep-metatbl{flex:1;border:1px solid #F0E4DC;border-radius:10px;overflow:hidden;}
+#reportView .rep-metarow{display:flex;border-bottom:1px solid #F0E4DC;}
+#reportView .rep-metarow:last-child{border-bottom:none;}
+#reportView .rep-metacell{flex:1;padding:9px 13px;border-right:1px solid #F0E4DC;}
+#reportView .rep-metacell:last-child{border-right:none;}
+#reportView .rep-metacell .lbl{color:#8C7E78;font-weight:700;font-size:11px;display:block;margin-bottom:2px;}
+#reportView .rep-metacell .val{color:#2B2320;font-weight:700;font-size:13.5px;}
+#reportView .rep-photo{width:118px;border:1px solid #F0E4DC;border-radius:10px;overflow:hidden;flex-shrink:0;display:flex;flex-direction:column;}
+#reportView .rep-photo .plabel{font-size:10.5px;color:#8C7E78;text-align:center;padding:4px 3px;font-weight:700;}
+#reportView .rep-photo img{width:100%;height:118px;object-fit:cover;display:block;}
+/* สรุปผล */
+#reportView .rep-summary{display:flex;gap:10px;margin-bottom:6px;}
+#reportView .rep-summary div{flex:1;border-radius:10px;padding:9px;text-align:center;font-weight:800;font-size:14px;}
+/* แถบหมวด */
+#reportView .rep-catdiv{background:#E7E2DE;border-radius:8px;padding:8px 14px;font-weight:800;font-size:14px;color:#2B2320;margin:16px 0 10px;}
+/* การ์ดรายข้อ */
+#reportView .rep-item{display:flex;border:1px solid #F0E4DC;border-radius:10px;overflow:hidden;margin-bottom:9px;}
+#reportView .rep-badge{flex-shrink:0;width:42px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;background:#E6352D;}
+#reportView .rep-body{flex:1;padding:10px 14px;min-width:0;}
+#reportView .rep-title{font-weight:800;font-size:14px;color:#2B2320;margin-bottom:4px;line-height:1.4;}
+#reportView .rep-crit{margin:0 0 6px;padding-left:17px;list-style:disc;}
+#reportView .rep-crit li{font-size:12px;color:#8C7E78;line-height:1.65;}
+#reportView .rep-result{font-size:12.5px;margin-top:3px;}
+#reportView .rep-result .rlbl{font-weight:700;color:#2B2320;}
+#reportView .rep-result .res-pass{color:#1F7A46;font-weight:800;}
+#reportView .rep-result .res-fail{color:#C96F04;font-weight:800;}
+#reportView .rep-result .res-mut{color:#B7ADA6;font-weight:700;}
+#reportView .rep-note{color:#8C7E78;font-size:11.5px;margin-top:4px;}
 #reportView .rep-footer{margin-top:18px;text-align:center;font-size:10.5px;color:#8C7E78;}
 </style>
 </head>
@@ -363,7 +383,7 @@ footer{max-width:640px;margin:18px auto 0;padding:0 16px;text-align:center;color
 
   <section class="meta-card">
     <h2>ข้อมูลการตรวจสอบ</h2>
-    <div class="field"><label>สาขาที่ตรวจสอบ</label><input id="branch" placeholder="เช่น สาขาพัทยาเหนือ"></div>
+    <div class="field"><label>สาขาที่ตรวจสอบ</label><input id="branch" placeholder="สาขา มหาชัย"></div>
     <div class="field-row">
       <div class="field"><label>ชื่อผู้ตรวจสอบ</label><input id="inspector" placeholder="ชื่อ-นามสกุล"></div>
       <div class="field"><label>วันที่ตรวจสอบ</label><input id="inspectDate" type="date"></div>
@@ -495,14 +515,19 @@ footer{max-width:640px;margin:18px auto 0;padding:0 16px;text-align:center;color
 <div id="reportView">
   <div class="rep-header">
     <img src="headerlogo.png" alt="" id="repHeaderLogoImg">
-    <div>
-      <h1>รายงานผลตรวจเช็คลิสต์เตรียมความพร้อม ISO สาขา</h1>
+    <div class="rep-htext">
+      <h1 id="repHeaderTitle">เช็คลิสต์เตรียมความพร้อม<br>การรับตรวจ ISO สาขา</h1>
       <p id="repHeaderSub">บริษัท ตั้งธนสิน จำกัด (Easy Money)</p>
     </div>
+    <div class="rep-update" id="repUpdate">Update .V1</div>
   </div>
-  <div class="rep-meta">
-    <div class="rep-meta-info" id="repMetaInfo"></div>
-    <div class="rep-photo" id="repPhotoWrap" style="display:none;"><img id="repPhotoImg" src=""></div>
+  <div class="rep-sectitle">ข้อมูลการตรวจสอบ</div>
+  <div class="rep-metawrap">
+    <div class="rep-metatbl" id="repMetaTbl"></div>
+    <div class="rep-photo" id="repPhotoWrap" style="display:none;">
+      <div class="plabel">รูปผู้ตรวจสอบ</div>
+      <img id="repPhotoImg" src="">
+    </div>
   </div>
   <div class="rep-summary" id="repSummary"></div>
   <div id="repItems"></div>
@@ -992,31 +1017,71 @@ function showToast(msg){
 }
 
 // ----- PDF report generation + share -----
+function repItemCard(it){
+  const isPass = it.result.indexOf('ไม่ผ่าน') === -1;
+  const passMark = isPass ? '\u25CF' : '\u25CB';   // ● เมื่อเลือก / ○ เมื่อไม่เลือก
+  const failMark = isPass ? '\u25CB' : '\u25CF';
+  const passCls  = isPass ? 'res-pass' : 'res-mut';
+  const failCls  = isPass ? 'res-mut' : 'res-fail';
+  const crit = Array.isArray(it.criteria) ? it.criteria : [];
+  const critHtml = crit.length
+    ? '<ul class="rep-crit">' + crit.map(c=>`<li>${escapeHtml(c)}</li>`).join('') + '</ul>'
+    : '';
+  const noteHtml = it.note ? `<div class="rep-note">หมายเหตุ: ${escapeHtml(it.note)}</div>` : '';
+  return `<div class="rep-item">
+    <div class="rep-badge">${escapeHtml(String(it.no))}</div>
+    <div class="rep-body">
+      <div class="rep-title">${escapeHtml(it.title)}</div>
+      ${critHtml}
+      <div class="rep-result"><span class="rlbl">ผลการตรวจ:</span> <span class="${passCls}">${passMark} ผ่าน</span>&nbsp;&nbsp;&nbsp;<span class="${failCls}">${failMark} ไม่ผ่าน</span></div>
+      ${noteHtml}
+    </div>
+  </div>`;
+}
+
 function buildReportView(payload){
-  el('#repMetaInfo').innerHTML = `
-    <div><b>สาขา:</b> ${escapeHtml(payload.branch)}</div>
-    <div><b>ผู้ตรวจสอบ:</b> ${escapeHtml(payload.inspector)}</div>
-    <div><b>วันที่ตรวจสอบ:</b> ${escapeHtml(payload.inspectDate)}</div>
-    <div><b>ส่งผลเมื่อ:</b> ${escapeHtml(new Date(payload.submittedAt).toLocaleString('th-TH'))}</div>`;
+  // หัวเอกสาร (ใช้ข้อความ/โลโก้เดียวกับหน้าแอป)
+  el('#repHeaderTitle').innerHTML = escapeHtml(SITE_TEXT.headerTitle1) + '<br>' + escapeHtml(SITE_TEXT.headerTitle2);
+  el('#repHeaderSub').textContent = SITE_TEXT.headerSub;
+  el('#repUpdate').textContent = SITE_TEXT.updateLabel || '';
+  el('#repHeaderLogoImg').src = SITE_TEXT.logo || 'headerlogo.png';
+  el('#repFooterText').textContent = SITE_TEXT.footerText;
+
+  // การ์ดข้อมูลการตรวจสอบ (ตาราง 2 แถว) + วันเวลาที่ส่งผล
+  const submitted = escapeHtml(new Date(payload.submittedAt).toLocaleString('th-TH'));
+  el('#repMetaTbl').innerHTML =
+    `<div class="rep-metarow"><div class="rep-metacell"><span class="lbl">สาขาที่ตรวจสอบ</span><span class="val">${escapeHtml(payload.branch)||'-'}</span></div></div>` +
+    `<div class="rep-metarow">` +
+      `<div class="rep-metacell"><span class="lbl">ชื่อผู้ตรวจสอบ</span><span class="val">${escapeHtml(payload.inspector)||'-'}</span></div>` +
+      `<div class="rep-metacell"><span class="lbl">วันที่ตรวจสอบ</span><span class="val">${escapeHtml(payload.inspectDate)||'-'}</span></div>` +
+    `</div>` +
+    `<div class="rep-metarow"><div class="rep-metacell"><span class="lbl">ส่งผลเมื่อ</span><span class="val">${submitted}</span></div></div>`;
+
   const photoWrap = el('#repPhotoWrap');
-  if(payload.photo){
-    photoWrap.style.display='block';
-    el('#repPhotoImg').src = payload.photo;
-  } else {
-    photoWrap.style.display='none';
-  }
+  if(payload.photo){ photoWrap.style.display='flex'; el('#repPhotoImg').src = payload.photo; }
+  else { photoWrap.style.display='none'; }
+
   el('#repSummary').innerHTML = `
     <div style="background:#E7F6ED;color:#1F7A46;">ผ่าน ${payload.summary.pass} ข้อ</div>
     <div style="background:#FFF1DE;color:#C96F04;">ไม่ผ่าน ${payload.summary.fail} ข้อ</div>
     <div style="background:#F0E4DC;color:#2B2320;">รวม ${payload.items.length} ข้อ</div>`;
-  el('#repItems').innerHTML = payload.items.map(it=>{
-    const isPass = it.result.indexOf('ไม่ผ่าน') === -1;
-    const badgeStyle = isPass ? 'background:#E7F6ED;color:#1F7A46;' : 'background:#FFF1DE;color:#C96F04;';
-    return `<div class="rep-item">
-      <span class="rep-badge" style="${badgeStyle}">${isPass?'ผ่าน':'ไม่ผ่าน'}</span>
-      <div><b>${it.no}. ${escapeHtml(it.title)}</b>${it.note ? `<div class="rep-note">หมายเหตุ: ${escapeHtml(it.note)}</div>` : ''}</div>
-    </div>`;
-  }).join('');
+
+  // รายข้อ จัดกลุ่มตามหมวด + แถบหมวด (เหมือนไฟล์ Word)
+  const catKeys = Object.keys(CAT_TITLES).sort((a,b)=>(+a)-(+b));
+  const shown = new Set();
+  let html = '';
+  catKeys.forEach(ck=>{
+    const inCat = payload.items.filter(it => String(it.cat) === String(ck));
+    if(!inCat.length) return;
+    html += `<div class="rep-catdiv">${escapeHtml(CAT_TITLES[ck])}</div>`;
+    inCat.forEach(it => { shown.add(it); html += repItemCard(it); });
+  });
+  const rest = payload.items.filter(it => !shown.has(it));
+  if(rest.length){
+    html += `<div class="rep-catdiv">รายการอื่นๆ</div>`;
+    rest.forEach(it => { html += repItemCard(it); });
+  }
+  el('#repItems').innerHTML = html;
 }
 
 async function generatePdfBlob(payload){
@@ -1036,7 +1101,7 @@ async function generatePdfBlob(payload){
 
   // เก็บตำแหน่งของแต่ละบล็อก (หัวรายงาน/สรุปผล/แต่ละข้อ/footer) ไว้ก่อนแคป
   // เพื่อคำนวณจุดตัดหน้ากระดาษไม่ให้ผ่ากลางข้อความ (กันปัญหาข้อความตกหล่นตรงรอยตัดหน้า)
-  const blocks = Array.from(node.querySelectorAll('.rep-header, .rep-meta, .rep-summary, .rep-item, .rep-footer'))
+  const blocks = Array.from(node.querySelectorAll('.rep-header, .rep-sectitle, .rep-metawrap, .rep-summary, .rep-catdiv, .rep-item, .rep-footer'))
     .map(b => ({ top: b.offsetTop, bottom: b.offsetTop + b.offsetHeight }));
   const nodeHeightCss = node.scrollHeight;
 
@@ -1118,6 +1183,7 @@ el('#submitBtn').addEventListener('click', async ()=>{
     submittedAt: new Date().toISOString(),
     items: CHECKLIST.map(it => ({
       no: displayNoOf(it.no), title: it.title,
+      cat: it.cat, criteria: it.criteria || [],
       result: state[it.no].result === 'pass' ? 'ผ่านการตรวจสอบ' : 'ไม่ผ่านการตรวจสอบ',
       note: state[it.no].note || ''
     })),
